@@ -23,4 +23,4 @@ The Windows workflow packages the Qt runtime next to the executable. The package
 
 ## Source and license
 
-The patch applies to qBittorrent `release-5.3.1` at `a9c7d3a041c82b86d54e11a80f9ad481a1d8756d`. Changes are scoped to the Qt desktop UI and its resources. qBittorrent’s licensing and OpenSSL exception are retained. See [COPYING](COPYING) and the upstream source notices.
+The patch applies to qBittorrent `release-5.3.1` at `f3cfbccd42dc07e7aa174b525f6d6dfd2d0595a0`. Changes are scoped to the Qt desktop UI and its resources. qBittorrent’s licensing and OpenSSL exception are retained. See [COPYING](COPYING) and the upstream source notices.

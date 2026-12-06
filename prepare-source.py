@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 
 UPSTREAM = "https://github.com/qbittorrent/qBittorrent.git"
-REVISION = "a9c7d3a041c82b86d54e11a80f9ad481a1d8756d"
+REVISION = "f3cfbccd42dc07e7aa174b525f6d6dfd2d0595a0"
 TAG = "release-5.3.1"
 
 def main():
@@ -14,7 +14,7 @@ def main():
     if target.exists():
         parser.error(f"the source directory already exists: {target}")
     patch = Path(__file__).resolve().parent / "patches" / "imagine-desktop.patch"
-    subprocess.run(["git", "clone", "--depth", "1", "--branch", TAG, UPSTREAM, str(target)], check=True)
+    subprocess.run(["git", "-c", "core.autocrlf=false", "clone", "--depth", "1", "--branch", TAG, UPSTREAM, str(target)], check=True)
     actual = subprocess.check_output(["git", "-C", str(target), "rev-parse", "HEAD"], text=True).strip()
     if actual != REVISION:
         raise SystemExit(f"Unexpected upstream revision: {actual}. Expected {REVISION}.")
