@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Imagine · Torrent workspace</title>
+<style>
+:root{color-scheme:dark;--base:#101216;--side:#14171c;--panel:#181c22;--line:#2a3039;--text:#edf1f7;--muted:#a4afbf;--blue:#43b4ff;--green:#65d6a8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);color:var(--text);font:14px "Segoe UI",system-ui,sans-serif}
+button,input{font:inherit}button{cursor:pointer;color:inherit}button:disabled{cursor:default;opacity:.5}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button,input[type=search]{border:1px solid var(--line);border-radius:5px;background:#20252c;padding:8px 12px}
+button:hover{background:#29323d}input[type=search]{color:var(--text);width:172px}input::placeholder{color:var(--muted)}
+svg{width:17px;height:17px;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+header{display:flex;align-items:center;gap:14px;height:62px;padding:0 22px;border-bottom:1px solid var(--line);background:var(--side)}
+.brand{font-size:20px;font-weight:680;letter-spacing:-.45px}.mark{display:grid;place-items:center;width:30px;height:30px;background:#12314a;color:var(--blue);border-radius:6px}.header-note{color:var(--muted);font-size:12px;border-left:1px solid var(--line);padding-left:14px}.spacer{flex:1}
+.shell{display:grid;grid-template-columns:190px minmax(0,1fr) minmax(340px,31%);min-height:calc(100dvh - 99px)}
+nav{background:var(--side);padding:26px 12px;border-right:1px solid var(--line)}
+nav h2{font-size:12px;font-weight:600;color:var(--muted);margin:0 12px 13px}
+nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border-color:transparent;margin:2px 0;padding:10px}
+nav button[aria-pressed=true]{background:#152b3d;border-color:#214560;color:var(--blue)}
+.count{margin-left:auto;font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted)}
+main{min-width:0;padding:25px 24px}
+h1,h2,h3,p{margin:0}h1{font-size:25px;letter-spacing:-.55px}h2{font-size:17px}h3{font-size:13px}
+.section-line{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.muted,small{color:var(--muted)}small{font-size:12px}.numbers{font-variant-numeric:tabular-nums}
+.feature{position:relative;overflow:hidden;background:linear-gradient(115deg,#171e27 30%,#142b40);border:1px solid #2c4359;border-radius:12px;padding:20px;margin-bottom:25px}
+.feature-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.feature-top span{color:var(--blue);display:flex;align-items:center;gap:8px}
+.feature-name{font-size:21px;letter-spacing:-.4px;margin-bottom:5px;overflow-wrap:anywhere}
+.stats{display:flex;flex-wrap:wrap;gap:12px 34px;margin:20px 0 16px}.stats div{display:grid;gap:4px}.stats strong{font-size:21px;white-space:nowrap}.stats div:first-child strong{color:var(--blue)}
+.track{height:7px;border-radius:4px;background:#2c3744;overflow:hidden}.track i{display:block;height:100%;background:var(--blue);border-radius:inherit}.progress-caption{display:flex;justify-content:space-between;gap:10px;margin-top:8px;color:var(--muted);font-size:12px}
+.queue{border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--panel)}
+table{border-collapse:collapse;width:100%;table-layout:fixed;text-align:left}th{font-weight:600;color:var(--muted);font-size:12px;background:#1c2027}th,td{padding:10px 12px;border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}
+.queue th:nth-child(2){width:112px}.queue th:last-child{width:83px}td:last-child,th:last-child{text-align:right;white-space:nowrap}
+.torrent{padding:0;border:0;background:transparent;text-align:left;max-width:100%;display:flex;align-items:center;gap:9px}.torrent:hover{background:transparent}.torrent svg{color:var(--muted)}.torrent span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.queue tr[data-id]{cursor:pointer}.queue tr[data-id]:hover{background:#212a35}.queue tr.selected{background:#172f44;box-shadow:inset 1px 0 var(--blue)}.queue tr.selected svg{color:var(--blue)}.progress-cell{display:grid;grid-template-columns:1fr 39px;align-items:center;gap:6px;font-size:12px;text-align:right}.progress-cell .track{height:4px}
+aside{min-width:0;background:var(--side);border-left:1px solid var(--line);padding:25px 19px 22px}
+.inspector-heading{display:flex;align-items:center;gap:8px;margin-bottom:15px}.inspector-heading svg{color:var(--blue)}
+.identity{border:1px solid var(--line);padding:13px;background:var(--panel);border-radius:8px;overflow-wrap:anywhere}.identity p{margin-top:6px;font-size:12px;color:var(--muted)}.state{color:var(--blue)}.state[data-state=Seeding]{color:var(--green)}
+.inspector-section{margin-top:15px;border-top:1px solid var(--line);padding-top:12px}.inspector-section .section-line{margin-bottom:9px}
+.pieces{display:grid;grid-template-columns:repeat(48,1fr);gap:2px}.pieces i{height:8px;background:#323943;border-radius:1px}.pieces .verified{background:#299bea}.pieces .receiving{background:#79d3ff}
+.legend{display:flex;gap:12px;margin-top:8px;flex-wrap:wrap}.legend span{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}.legend i{width:6px;height:6px;background:#323943}.legend span:first-child i{background:#299bea}.legend span:nth-child(2) i{background:#79d3ff}
+aside table{font-size:12px}aside th,aside td{padding:6px 5px}aside th:first-child{width:45%}
+.tracker{display:flex;gap:8px;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding:6px 0;font-size:11px}.tracker code{color:#d0dfef;overflow-wrap:anywhere;user-select:all}.tracker span{color:var(--green);flex:none}
+.folder{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;margin:6px 0}.files label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:7px;padding:5px 0 5px 12px;font-size:12px}.files label span{overflow-wrap:anywhere}.files input{accent-color:var(--blue);margin:0}
+footer{min-height:37px;border-top:1px solid var(--line);background:var(--side);display:flex;align-items:center;gap:15px;padding:7px 20px;color:var(--muted);font-size:12px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px}
+@media(max-width:1100px){.shell{grid-template-columns:150px minmax(0,1fr) 340px}main,aside{padding:18px 14px}.stats{gap:12px 18px}.feature{padding:15px}}
+@media(max-width:850px){.shell{grid-template-columns:1fr}nav{display:flex;overflow:auto;gap:5px;padding:7px;border-right:0;border-bottom:1px solid var(--line)}nav h2{display:none}nav button{width:auto;white-space:nowrap}aside{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:440px){header{padding:0 12px;gap:8px}.header-note{display:none}input[type=search]{width:120px}.queue th:nth-child(2){width:83px}.queue th:last-child{width:68px}th,td{padding:9px 7px}}
+</style>
+<header><span class="mark" id="mark"></span><span class="brand">Imagine</span><span class="header-note">qBittorrent desktop concept</span><span class="spacer"></span><input id="search" type="search" placeholder="Search queue" aria-label="Search queue" autocomplete="off"></header>
+<div class="shell">
+<nav aria-label="Transfer categories"><h2>Transfers</h2><div id="categories" style="display:contents"></div></nav>
+<main>
+<div class="section-line"><h1>Transfers</h1><small id="overview"></small></div>
+<section class="feature" aria-labelledby="featured-name" id="feature"></section>
+<section aria-labelledby="queue-heading"><div class="section-line"><h2 id="queue-heading">Transfer queue</h2><small id="queue-count"></small></div>
+<div class="queue"><table><thead><tr><th scope="col">Name</th><th scope="col">Progress</th><th scope="col">Size</th></tr></thead><tbody id="queue"></tbody></table></div>
+</section></main>
+<aside aria-labelledby="inspector-title"><div class="inspector-heading"><span id="inspector-icon"></span><h2 id="inspector-title">Torrent details</h2></div><div id="details"></div></aside>
+</div>
+<footer><span><i class="dot"></i>Local demo data</span><span class="spacer"></span><span id="totals" class="numbers"></span></footer>
+<script>
+'use strict';
+const paths = {
+  logo:'<path d="M3 12h6l3-7 3 14 3-7h3"/>',
+  all:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16m-10 0v10"/>',
+  down:'<path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/>',
+  up:'<path d="M12 16V4m-5 5 5-5 5 5M5 20h14"/>',
+  done:'<circle cx="12" cy="12" r="8"/><path d="m8 12 3 3 5-5"/>',
+  active:'<path d="m13 3-8 11h6l-1 7 9-11h-6z"/>',
+  pause:'<path d="M9 5v14m6-14v14"/>',
+  file:'<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 13h6m-6 4h6"/>',
+  details:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16m3-11h1m-1 5h1"/>',
+  folder:'<path d="M3 6h7l2 3h9v10H3z"/>'
+};
+const icon = name => '<svg viewBox="0 0 24 24" aria-hidden="true">'+paths[name]+'</svg>';
+const byId = id => document.getElementById(id);
+const transfers = [
+  {name:'Fedora Workstation 43', size:'2.64 GB', progress:68.4, status:'Downloading', down:24.8, up:1.2, eta:'36 sec', files:[['Fedora-Workstation-Live-43.iso','2.64 GB'],['CHECKSUM','2 KB']]},
+  {name:'Blender Open Movies Collection', size:'8.42 GB', progress:42.6, status:'Downloading', down:8.1, up:.4, files:[['Spring (2019).mkv','3.12 GB'],['Sintel (2010).mkv','2.86 GB'],['Tears of Steel (2012).mkv','2.44 GB']]},
+  {name:'Debian 13.2 · amd64 DVD', size:'3.71 GB', progress:100, status:'Seeding', up:2.1, files:[['debian-13.2.0-amd64-DVD-1.iso','3.71 GB']]},
+  {name:'Public Domain Jazz Archive', size:'1.28 GB', progress:17.8, status:'Downloading', down:2.4, up:.1, files:[['Volume 1.flac','640 MB'],['Volume 2.flac','640 MB']]},
+  {name:'KDE Plasma 6 Wallpapers', size:'186 MB', progress:100, status:'Completed', files:[['plasma-wallpapers.zip','186 MB']]},
+  {name:'OpenStreetMap · Bahrain', size:'94 MB', progress:100, status:'Seeding', up:.3, files:[['bahrain.osm.pbf','94 MB']]},
+  {name:'FreeBSD 15.0 · amd64', size:'1.12 GB', progress:0, status:'Queued', files:[['FreeBSD-15.0-RELEASE-amd64.iso','1.12 GB']]},
+  {name:'Project Gutenberg · Classics', size:'412 MB', progress:81.3, status:'Paused', files:[['classics.epub.zip','412 MB']]}
+].map((torrent, id) => ({...torrent,id,checks:torrent.files.map(() => true)}));
+const [primary] = transfers;
+const active = torrent => ['Downloading','Seeding'].includes(torrent.status);
+const categories = [
+  ['All transfers','all',() => true],
+  ['Downloading','down',t => t.status==='Downloading'],
+  ['Seeding','up',t => t.status==='Seeding'],
+  ['Completed','done',t => t.progress===100],
+  ['Active','active',active]
+];
+let category = 0;
+let selected = 1;
+const pct = t => t.progress.toFixed(1)+'%';
+const track = t => '<div class="track" role="progressbar" aria-label="Download progress" aria-valuenow="'+t.progress+'"><i style="width:'+t.progress+'%"></i></div>';
+byId('mark').innerHTML = icon('logo');
+byId('inspector-icon').innerHTML = icon('details');
+
+function renderCategories(){
+  byId('categories').innerHTML = categories.map(([label,glyph,match],i) =>
+    '<button data-category="'+i+'" aria-pressed="'+(i===category)+'">'+icon(glyph)+label+
+    '<span class="count">'+transfers.filter(match).length+'</span></button>').join('');
+}
+function renderFeature(){
+  const running = primary.status==='Downloading';
+  byId('feature').innerHTML = '<div class="feature-top"><span>'+icon(running?'down':'pause')+'Priority transfer</span>'+
+    '<div><button id="inspect-primary" aria-pressed="'+(selected===0)+'">Details</button> <button id="toggle-primary">'+(running?'Pause':'Resume')+'</button></div></div>'+
+    '<h2 id="featured-name" class="feature-name">'+primary.name+'</h2><small>'+primary.status+' · ISO image</small>'+
+    '<div class="stats numbers"><div><small>Download</small><strong>'+(running?primary.down:'0.0')+' MB/s</strong></div>'+
+    '<div><small>Upload</small><strong>'+(running?primary.up:'0.0')+' MB/s</strong></div>'+
+    '<div><small>Time remaining</small><strong>'+(running?primary.eta:'—')+'</strong></div></div>'+
+    track(primary)+'<div class="progress-caption numbers"><span>1.81 GB of '+primary.size+'</span><strong>'+pct(primary)+'</strong></div>';
+}
+function renderQueue(){
+  const query = byId('search').value.trim().toLowerCase();
+  const visible = transfers.slice(1).filter(t => categories[category][2](t) && t.name.toLowerCase().includes(query));
+  byId('queue-count').textContent = visible.length+' '+(visible.length===1?'torrent':'torrents');
+  if (selected!==0 && !visible.some(t=>t.id===selected)) selected = visible[0]?.id ?? null;
+  byId('queue').innerHTML = visible.map(t =>
+    '<tr data-id="'+t.id+'" class="'+(selected===t.id?'selected':'')+'"><td><button class="torrent" aria-pressed="'+(selected===t.id)+'" title="'+t.name+'">'+icon('file')+
+    '<span>'+t.name+'</span></button></td><td><div class="progress-cell numbers">'+track(t)+pct(t)+'</div></td><td class="numbers">'+t.size+'</td></tr>'
+  ).join('') || '<tr><td colspan="3" class="muted" style="text-align:left;padding:17px">No torrents match this view.</td></tr>';
+}
+function peers(t){
+  if (!active(t)) return '<small>No connected peers</small>';
+  const rows = [
+    ['192.0.2.'+(20+t.id),'Seed','100.0%',t.status==='Seeding'?'0.0':(t.down*.68).toFixed(1)],
+    ['198.51.100.'+(31+t.id),'Peer',(22.6+t.id*6).toFixed(1)+'%',t.status==='Seeding'?'0.0':(t.down*.32).toFixed(1)],
+    ['203.0.113.'+(44+t.id),t.status==='Seeding'?'Peer':'Seed',t.status==='Seeding'?'58.2%':'100.0%','0.0']
+  ].filter(row => t.status!=='Seeding' || row[1]==='Peer');
+  return '<table class="numbers"><thead><tr><th scope="col">Address</th><th scope="col">Type</th><th scope="col">Done</th><th scope="col">DL</th></tr></thead><tbody>'+
+    rows.map(row=>'<tr>'+row.map((value,i)=>'<td>'+value+(i===3?' MB/s':'')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+function pieces(t){
+  const verified = Math.round(t.progress * 1.44);
+  const receiving = t.status==='Downloading' ? 4 : 0;
+  return '<div class="pieces" role="img" aria-label="'+verified+' verified pieces, '+receiving+' receiving, '+(144-verified-receiving)+' missing">'+
+    Array.from({length:144},(_,i)=>{
+      const index = (i*53+t.id*17)%144;
+      return '<i class="'+(index<verified?'verified':index<verified+receiving?'receiving':'')+'"></i>';
+    }).join('')+'</div><div class="legend"><span><i></i>Verified</span><span><i></i>Receiving</span><span><i></i>Missing</span></div>';
+}
+function section(title,body,meta=''){
+  return '<section class="inspector-section"><div class="section-line"><h3>'+title+'</h3><small>'+meta+'</small></div>'+body+'</section>';
+}
+function renderDetails(){
+  const t = transfers[selected];
+  if (!t){
+    byId('details').innerHTML = '<p class="muted">Select a torrent to view its details.</p>';
+    return;
+  }
+  const host = ['fedora','blender','debian','jazz','kde','osm','freebsd','gutenberg'][t.id];
+  const urls = ['udp://tracker.'+host+'.example:6969/announce','https://backup.'+host+'.example/announce'];
+  byId('details').innerHTML = '<div class="identity"><strong>'+t.name+'</strong><p><span class="state" data-state="'+t.status+'">'+t.status+'</span> · '+t.size+' · '+pct(t)+'</p></div>'+
+    section('Piece map',pieces(t),'144 pieces')+section('Peers &amp; seeds',peers(t),active(t)?(t.status==='Seeding'?'2 connected':'3 connected'):'Offline')+
+    section('Trackers',urls.map(url=>'<div class="tracker"><code>'+url+'</code><span>'+(active(t)?'Working':'Idle')+'</span></div>').join(''),'2 trackers')+
+    section('Files','<div class="files"><div class="folder">'+icon('folder')+'<span>'+t.name+'</span></div>'+
+      t.files.map(([name,size],i)=>'<label><input type="checkbox" data-file="'+i+'" '+(t.checks[i]?'checked':'')+'><span>'+name+'</span><small>'+size+'</small></label>').join('')+'</div>',
+      '<span id="file-count">'+t.checks.filter(Boolean).length+' / '+t.files.length+' selected</span>');
+}
+function render(){
+  renderCategories();
+  renderQueue();
+  renderFeature();
+  renderDetails();
+  const running = transfers.filter(active);
+  byId('overview').textContent = running.length+' active · '+transfers.length+' total';
+  const speed = key => running.reduce((total,t)=>total+(t[key]||0),0).toFixed(1)+' MB/s';
+  byId('totals').textContent = 'DL '+speed('down')+'   ·   UL '+speed('up');
+}
+byId('categories').addEventListener('click',event=>{
+  const button = event.target.closest('[data-category]');
+  if (!button) return;
+  category = Number(button.dataset.category);
+  render();
+  byId('categories').querySelector('[aria-pressed=true]').focus();
+});
+byId('queue').addEventListener('click',event=>{
+  const row = event.target.closest('[data-id]');
+  if (!row) return;
+  selected = Number(row.dataset.id);
+  render();
+  byId('queue').querySelector('.selected button').focus();
+});
+byId('feature').addEventListener('click',event=>{
+  const id=event.target.closest('button')?.id;
+  if (id==='inspect-primary') selected=0;
+  else if (id==='toggle-primary') primary.status=primary.status==='Downloading'?'Paused':'Downloading';
+  else return;
+  render();
+  byId(id).focus();
+});
+byId('details').addEventListener('change',event=>{
+  const checkbox = event.target.closest('[data-file]');
+  if (!checkbox) return;
+  const t=transfers[selected];
+  t.checks[Number(checkbox.dataset.file)] = checkbox.checked;
+  byId('file-count').textContent = t.checks.filter(Boolean).length+' / '+t.files.length+' selected';
+});
+byId('search').addEventListener('input',render);
+render();
+</script>
+</html>
