@@ -18,8 +18,9 @@ def main():
     actual = subprocess.check_output(["git", "-C", str(target), "rev-parse", "HEAD"], text=True).strip()
     if actual != REVISION:
         raise SystemExit(f"Unexpected upstream revision: {actual}. Expected {REVISION}.")
-    subprocess.run(["git", "-C", str(target), "apply", "--check", str(patch)], check=True)
-    subprocess.run(["git", "-C", str(target), "apply", str(patch)], check=True)
+    patch_data = patch.read_bytes().replace(b"\r\n", b"\n")
+    subprocess.run(["git", "-C", str(target), "apply", "--check", "-"], input=patch_data, check=True)
+    subprocess.run(["git", "-C", str(target), "apply", "-"], input=patch_data, check=True)
 
 if __name__ == "__main__":
     main()
