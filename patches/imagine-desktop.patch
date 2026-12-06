@@ -1,0 +1,995 @@
+diff --git a/src/gui/CMakeLists.txt b/src/gui/CMakeLists.txt
+index d4a1e70..c32ec62 100644
+--- a/src/gui/CMakeLists.txt
++++ b/src/gui/CMakeLists.txt
+@@ -258,7 +258,7 @@ add_library(qbt_gui STATIC
+     ${UI_HEADERS}
+ )
+ 
+-target_sources(qbt_gui INTERFACE about.qrc)
++target_sources(qbt_gui INTERFACE about.qrc imagine/resources.qrc)
+ 
+ # UI headers will be generated in ${CMAKE_CURRENT_BINARY_DIR}
+ target_include_directories(qbt_gui PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
+diff --git a/src/gui/imagine/config.json b/src/gui/imagine/config.json
+new file mode 100644
+index 0000000..32b8eb8
+--- /dev/null
++++ b/src/gui/imagine/config.json
+@@ -0,0 +1,37 @@
++{
++  "colors": {
++    "Palette.Window": "#14171c",
++    "Palette.WindowText": "#edf1f7",
++    "Palette.Base": "#171b21",
++    "Palette.AlternateBase": "#1b2027",
++    "Palette.Text": "#edf1f7",
++    "Palette.ToolTipBase": "#202934",
++    "Palette.ToolTipText": "#edf1f7",
++    "Palette.BrightText": "#ffffff",
++    "Palette.Highlight": "#173a55",
++    "Palette.HighlightedText": "#f2f8ff",
++    "Palette.Button": "#20262e",
++    "Palette.ButtonText": "#edf1f7",
++    "Palette.Link": "#60c1ff",
++    "Palette.PlaceholderText": "#a4afbf",
++    "TransferList.Downloading": "#edf1f7",
++    "TransferList.StalledDownloading": "#edf1f7",
++    "TransferList.DownloadingMetadata": "#edf1f7",
++    "TransferList.ForcedDownloadingMetadata": "#edf1f7",
++    "TransferList.ForcedDownloading": "#edf1f7",
++    "TransferList.Uploading": "#edf1f7",
++    "TransferList.StalledUploading": "#edf1f7",
++    "TransferList.ForcedUploading": "#edf1f7",
++    "TransferList.QueuedDownloading": "#edf1f7",
++    "TransferList.QueuedUploading": "#edf1f7",
++    "TransferList.CheckingDownloading": "#edf1f7",
++    "TransferList.CheckingUploading": "#edf1f7",
++    "TransferList.CheckingResumeData": "#edf1f7",
++    "TransferList.StoppedDownloading": "#edf1f7",
++    "TransferList.StoppedUploading": "#edf1f7",
++    "TransferList.Moving": "#edf1f7",
++    "TransferList.MissingFiles": "#ff9c9c",
++    "TransferList.Error": "#ff9c9c",
++    "PiecesBar.PartialPiece": "#7ed3ff"
++  }
++}
+diff --git a/src/gui/imagine/icons/check-disabled-mixed.svg b/src/gui/imagine/icons/check-disabled-mixed.svg
+new file mode 100644
+index 0000000..43335ed
+--- /dev/null
++++ b/src/gui/imagine/icons/check-disabled-mixed.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14"><rect x="0.75" y="0.75" width="12.5" height="12.5" rx="2.25" fill="#313e4b" stroke="#566273"/><path d="M4 7h6" stroke="#a4afbf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+diff --git a/src/gui/imagine/icons/check-disabled-on.svg b/src/gui/imagine/icons/check-disabled-on.svg
+new file mode 100644
+index 0000000..0517600
+--- /dev/null
++++ b/src/gui/imagine/icons/check-disabled-on.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14"><rect x="0.75" y="0.75" width="12.5" height="12.5" rx="2.25" fill="#313e4b" stroke="#566273"/><path d="m3.6 7.1 2.3 2.3 4.5-5" stroke="#a4afbf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+diff --git a/src/gui/imagine/icons/check-disabled.svg b/src/gui/imagine/icons/check-disabled.svg
+new file mode 100644
+index 0000000..892cde6
+--- /dev/null
++++ b/src/gui/imagine/icons/check-disabled.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14"><rect x="0.75" y="0.75" width="12.5" height="12.5" rx="2.25" fill="#151b23" stroke="#566273"/></svg>
+diff --git a/src/gui/imagine/icons/check-mixed.svg b/src/gui/imagine/icons/check-mixed.svg
+new file mode 100644
+index 0000000..0692365
+--- /dev/null
++++ b/src/gui/imagine/icons/check-mixed.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14"><rect x="0.75" y="0.75" width="12.5" height="12.5" rx="2.25" fill="#43b4ff" stroke="#43b4ff"/><path d="M4 7h6" stroke="#101216" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+diff --git a/src/gui/imagine/icons/check-off.svg b/src/gui/imagine/icons/check-off.svg
+new file mode 100644
+index 0000000..87fe50b
+--- /dev/null
++++ b/src/gui/imagine/icons/check-off.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14"><rect x="0.75" y="0.75" width="12.5" height="12.5" rx="2.25" fill="#151b23" stroke="#738299"/></svg>
+diff --git a/src/gui/imagine/icons/check-on.svg b/src/gui/imagine/icons/check-on.svg
+new file mode 100644
+index 0000000..308967e
+--- /dev/null
++++ b/src/gui/imagine/icons/check-on.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14"><rect x="0.75" y="0.75" width="12.5" height="12.5" rx="2.25" fill="#43b4ff" stroke="#43b4ff"/><path d="m3.6 7.1 2.3 2.3 4.5-5" stroke="#101216" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+diff --git a/src/gui/imagine/resources.qrc b/src/gui/imagine/resources.qrc
+new file mode 100644
+index 0000000..5c1dc7b
+--- /dev/null
++++ b/src/gui/imagine/resources.qrc
+@@ -0,0 +1,12 @@
++<RCC>
++  <qresource prefix="/imagine">
++    <file>config.json</file>
++    <file>stylesheet.qss</file>
++    <file>icons/check-off.svg</file>
++    <file>icons/check-on.svg</file>
++    <file>icons/check-mixed.svg</file>
++    <file>icons/check-disabled.svg</file>
++    <file>icons/check-disabled-on.svg</file>
++    <file>icons/check-disabled-mixed.svg</file>
++  </qresource>
++</RCC>
+diff --git a/src/gui/imagine/stylesheet.qss b/src/gui/imagine/stylesheet.qss
+new file mode 100644
+index 0000000..ad1c48c
+--- /dev/null
++++ b/src/gui/imagine/stylesheet.qss
+@@ -0,0 +1,168 @@
++/* Imagine — charcoal surfaces, graphite rules, electric-blue selection. */
++QMainWindow, QDialog, QWidget#centralWidget, QWizard {
++    background-color: #14171c;
++}
++QMenuBar, QToolBar, QStatusBar, QTabBar::tab {
++    background-color: #181c22;
++    color: #edf1f7;
++}
++QMenuBar { border-bottom: 1px solid #2a3039; }
++QMenuBar::item { padding: 5px 9px; }
++QToolBar { border: 0; border-bottom: 1px solid #2a3039; spacing: 3px; padding: 4px; }
++QToolBar::separator { background: #303641; width: 1px; margin: 4px; }
++QStatusBar { border-top: 1px solid #2a3039; }
++QStatusBar::item { border: 0; }
++QMenu, QAbstractItemView {
++    background-color: #171b21;
++    color: #edf1f7;
++    border: 1px solid #2a3039;
++    selection-background-color: #173a55;
++    selection-color: #f2f8ff;
++}
++QMenu::item { padding: 6px 24px; }
++QMenu::separator { height: 1px; background: #2a3039; margin: 4px 7px; }
++QMenu::item:selected, QMenuBar::item:selected { background: #173a55; color: #f2f8ff; }
++QMenu::item:disabled { color: #808c9d; }
++QTreeView, QTableView, QListView {
++    alternate-background-color: #1b2027;
++    gridline-color: #292f38;
++}
++QTreeView::item, QListView::item { padding: 3px 4px; }
++QTreeView::item:hover:!selected, QListView::item:hover:!selected, QTableView::item:hover:!selected {
++    background-color: #222b35;
++}
++QTreeView::item:selected, QListView::item:selected, QTableView::item:selected {
++    background-color: #173a55;
++    color: #f2f8ff;
++}
++QHeaderView { background: #1e232b; }
++QHeaderView::section {
++    padding: 5px 7px;
++    background: #1e232b;
++    color: #b8c4d4;
++    border: 0;
++    border-right: 1px solid #2a3039;
++    border-bottom: 1px solid #333c48;
++}
++QTabWidget::pane { border: 1px solid #2a3039; background: #181c22; }
++QTabBar::tab {
++    padding: 6px 9px;
++    border: 1px solid #2a3039;
++    color: #b8c4d4;
++}
++QTabBar::tab:selected {
++    background: #172a3b;
++    color: #60c1ff;
++    border-color: #315776;
++}
++QTabBar::tab:hover:!selected { background: #222b35; color: #edf1f7; }
++QSplitter::handle { background: #2a3039; }
++QSplitter::handle:hover { background: #4384ad; }
++QGroupBox {
++    border: 1px solid #2a3039;
++    border-radius: 4px;
++    margin-top: 10px;
++    padding-top: 7px;
++}
++QGroupBox::title { subcontrol-origin: margin; left: 8px; padding: 0 3px; }
++QPushButton, QToolButton {
++    background: #20262e;
++    color: #edf1f7;
++    border: 1px solid #333c48;
++    border-radius: 4px;
++    padding: 5px 9px;
++}
++QToolBar QToolButton { background: transparent; border-color: transparent; padding: 4px; }
++QPushButton:hover, QToolButton:hover { background: #263747; border-color: #3c627f; }
++QPushButton:pressed, QToolButton:pressed, QToolButton:checked {
++    background: #173a55;
++    border-color: #386a90;
++}
++QPushButton:default, QPushButton:focus, QToolButton:focus { border-color: #43b4ff; }
++QPushButton:disabled, QToolButton:disabled { color: #808c9d; border-color: #292f38; }
++QToolBar QToolButton:disabled { border-color: transparent; }
++QLineEdit, QTextEdit, QPlainTextEdit, QSpinBox, QDoubleSpinBox, QComboBox, QDateTimeEdit {
++    background: #101216;
++    color: #edf1f7;
++    border: 1px solid #333c48;
++    border-radius: 4px;
++    padding: 4px;
++    selection-background-color: #265578;
++    selection-color: #ffffff;
++}
++QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus, QSpinBox:focus,
++QDoubleSpinBox:focus, QComboBox:focus, QDateTimeEdit:focus { border-color: #43b4ff; }
++QLineEdit:disabled, QComboBox:disabled, QSpinBox:disabled { color: #808c9d; }
++QProgressBar {
++    background: #272f3a;
++    border: 1px solid #384351;
++    border-radius: 3px;
++    color: #ffffff;
++    text-align: center;
++}
++QProgressBar::chunk {
++    background: #176798;
++    border-radius: 2px;
++}
++QScrollBar:vertical { width: 11px; background: #14171c; margin: 0; }
++QScrollBar:horizontal { height: 11px; background: #14171c; margin: 0; }
++QScrollBar::handle { background: #465364; border-radius: 4px; }
++QScrollBar::handle:vertical { min-height: 25px; }
++QScrollBar::handle:horizontal { min-width: 25px; }
++QScrollBar::handle:hover { background: #63809a; }
++QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
++QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
++QToolTip { background: #202934; color: #edf1f7; border: 1px solid #40536a; padding: 4px; }
++
++QCheckBox::indicator, QTreeView::indicator, QListView::indicator, QTableView::indicator {
++    width: 14px;
++    height: 14px;
++}
++QCheckBox::indicator:unchecked, QAbstractItemView::indicator:unchecked {
++    image: url(:/uitheme/icons/check-off.svg);
++}
++QCheckBox::indicator:checked, QAbstractItemView::indicator:checked {
++    image: url(:/uitheme/icons/check-on.svg);
++}
++QCheckBox::indicator:indeterminate, QAbstractItemView::indicator:indeterminate {
++    image: url(:/uitheme/icons/check-mixed.svg);
++}
++QCheckBox::indicator:disabled, QAbstractItemView::indicator:disabled {
++    image: url(:/uitheme/icons/check-disabled.svg);
++}
++QCheckBox::indicator:checked:disabled, QAbstractItemView::indicator:checked:disabled {
++    image: url(:/uitheme/icons/check-disabled-on.svg);
++}
++QCheckBox::indicator:indeterminate:disabled, QAbstractItemView::indicator:indeterminate:disabled {
++    image: url(:/uitheme/icons/check-disabled-mixed.svg);
++}
++
++/* Imagine native layout. */
++QWidget#imagineQueuePanel { background: #101216; }
++QWidget#imagineInspector, QWidget#imagineNavigation { background: #14171c; }
++QLabel#imagineTitle { font-size: 24px; font-weight: 650; color: #edf1f7; }
++QLabel#imagineSection { font-size: 16px; font-weight: 650; color: #edf1f7; }
++QFrame#imaginePriority {
++    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #171e27, stop:1 #142b40);
++    border: 1px solid #2c4359;
++    border-radius: 10px;
++}
++QLabel#imaginePriorityLabel { color: #60c1ff; font-weight: 600; }
++QLabel#imagineTransferName { color: #edf1f7; font-size: 20px; font-weight: 650; }
++QLabel#imagineMetric { color: #edf1f7; font-size: 19px; font-weight: 650; }
++QLabel#imagineCaption { color: #a4afbf; }
++QLabel#imagineSelection {
++    color: #edf1f7;
++    background: #181c22;
++    border: 1px solid #2a3039;
++    border-radius: 5px;
++    padding: 10px;
++    font-weight: 600;
++}
++QProgressBar#imaginePriorityProgress { background: #2b3947; border: 0; max-height: 7px; }
++QProgressBar#imaginePriorityProgress::chunk { background: #43b4ff; border-radius: 3px; }
++QPushButton#imagineInspectorTab { padding: 5px 7px; }
++QPushButton#imagineInspectorTab:checked { background: #173a55; color: #60c1ff; }
++QWidget#imagineNavigation QListWidget { border: 0; background: #14171c; }
++QWidget#imagineNavigation QListWidget::item { padding: 5px; }
++QWidget#imagineNavigation QListWidget::item:selected { color: #60c1ff; }
+diff --git a/src/gui/mainwindow.cpp b/src/gui/mainwindow.cpp
+index f78787e..7cab890 100644
+--- a/src/gui/mainwindow.cpp
++++ b/src/gui/mainwindow.cpp
+@@ -34,6 +34,8 @@
+ 
+ #include <algorithm>
+ #include <chrono>
++#include <limits>
++#include <memory>
+ 
+ #include <QAction>
+ #include <QActionGroup>
+@@ -50,7 +52,10 @@
+ #include <QMetaObject>
+ #include <QMimeData>
+ #include <QProcess>
++#include <QProgressBar>
+ #include <QPushButton>
++#include <QPointer>
++#include <QVBoxLayout>
+ #include <QShortcut>
+ #include <QSplitter>
+ #include <QStatusBar>
+@@ -64,6 +69,8 @@
+ 
+ #include "base/bittorrent/session.h"
+ #include "base/bittorrent/sessionstatus.h"
++#include "base/bittorrent/torrent.h"
++#include "base/types.h"
+ #include "base/global.h"
+ #include "base/net/downloadmanager.h"
+ #include "base/path.h"
+@@ -232,7 +239,9 @@ MainWindow::MainWindow(IGUIApplication *app, const WindowState initialState, con
+ 
+     m_splitter = new QSplitter(Qt::Horizontal, this);
+ 
+-    auto *hSplitter = new QSplitter(Qt::Vertical, this);
++    m_splitter->setHandleWidth(1);
++    auto *hSplitter = new QSplitter(Qt::Horizontal, m_splitter);
++    hSplitter->setHandleWidth(1);
+     hSplitter->setChildrenCollapsible(false);
+     hSplitter->setFrameShape(QFrame::NoFrame);
+ 
+@@ -273,8 +282,143 @@ MainWindow::MainWindow(IGUIApplication *app, const WindowState initialState, con
+         on_actionOptions_triggered();
+         m_options->showSpeedWidgetSetting();
+     });
+-    hSplitter->addWidget(m_transferListWidget);
++    auto *queuePanel = new QWidget;
++    queuePanel->setObjectName(u"imagineQueuePanel"_s);
++    auto *queueLayout = new QVBoxLayout(queuePanel);
++    queueLayout->setContentsMargins(24, 20, 24, 20);
++    queueLayout->setSpacing(12);
++    auto *heading = new QLabel(tr("Transfers"), queuePanel);
++    heading->setObjectName(u"imagineTitle"_s);
++    queueLayout->addWidget(heading);
++
++    auto *feature = new QFrame(queuePanel);
++    feature->setObjectName(u"imaginePriority"_s);
++    auto *featureLayout = new QVBoxLayout(feature);
++    featureLayout->setContentsMargins(18, 14, 18, 14);
++    featureLayout->setSpacing(8);
++    auto *featureHeader = new QHBoxLayout;
++    auto *priorityLabel = new QLabel(tr("Priority transfer"), feature);
++    priorityLabel->setObjectName(u"imaginePriorityLabel"_s);
++    featureHeader->addWidget(priorityLabel);
++    featureHeader->addStretch();
++    auto *detailsButton = new QPushButton(tr("Details"), feature);
++    auto *queueButton = new QPushButton(tr("Show in queue"), feature);
++    featureHeader->addWidget(detailsButton);
++    featureHeader->addWidget(queueButton);
++    featureLayout->addLayout(featureHeader);
++    auto *featureName = new QLabel(feature);
++    featureName->setObjectName(u"imagineTransferName"_s);
++    featureName->setTextFormat(Qt::PlainText);
++    featureName->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
++    featureName->setWordWrap(true);
++    featureLayout->addWidget(featureName);
++
++    auto *metrics = new QHBoxLayout;
++    const auto addMetric = [feature, metrics](const QString &label)
++    {
++        auto *column = new QVBoxLayout;
++        column->setSpacing(3);
++        auto *caption = new QLabel(label, feature);
++        caption->setObjectName(u"imagineCaption"_s);
++        column->addWidget(caption);
++        auto *value = new QLabel(feature);
++        value->setObjectName(u"imagineMetric"_s);
++        column->addWidget(value);
++        metrics->addLayout(column, 1);
++        return value;
++    };
++    auto *download = addMetric(tr("Download"));
++    auto *upload = addMetric(tr("Upload"));
++    auto *eta = addMetric(tr("Time remaining"));
++    featureLayout->addLayout(metrics);
++    auto *progress = new QProgressBar(feature);
++    progress->setObjectName(u"imaginePriorityProgress"_s);
++    progress->setRange(0, 1000);
++    progress->setTextVisible(false);
++    progress->setAccessibleName(tr("Priority transfer progress"));
++    featureLayout->addWidget(progress);
++    auto *summary = new QLabel(feature);
++    summary->setObjectName(u"imagineCaption"_s);
++    featureLayout->addWidget(summary);
++
++    queueLayout->addWidget(feature);
++    auto *queueHeading = new QLabel(tr("Transfer queue"), queuePanel);
++    queueHeading->setObjectName(u"imagineSection"_s);
++    queueLayout->addWidget(queueHeading);
++    queueLayout->addWidget(m_transferListWidget, 1);
++    hSplitter->insertWidget(0, queuePanel);
++
++    auto *session = BitTorrent::Session::instance();
++    // Keep the featured torrent stable while it remains at the same queue priority.
++    const auto featured = std::make_shared<QPointer<BitTorrent::Torrent>>();
++    const auto showFeaturedInQueue = std::make_shared<bool>(false);
++    queueButton->setCheckable(true);
++    const auto refreshFeature = [=, this](const BitTorrent::Torrent *removed = nullptr)
++    {
++        using enum BitTorrent::TorrentState;
++        BitTorrent::Torrent *candidate = nullptr;
++        const auto priority = [](const BitTorrent::Torrent *torrent)
++        {
++            const int position = torrent->queuePosition();
++            return position >= 0 ? position : std::numeric_limits<int>::max();
++        };
++        if (*featured && (featured->data() != removed))
++        {
++            const auto state = (*featured)->state();
++            if ((state == Downloading) || (state == ForcedDownloading))
++                candidate = featured->data();
++        }
++        for (auto *torrent : session->torrents())
++        {
++            if (torrent == removed)
++                continue;
++            if ((torrent->state() != Downloading) && (torrent->state() != ForcedDownloading))
++                continue;
++            if (!candidate || (priority(torrent) < priority(candidate)))
++                candidate = torrent;
++        }
++        *featured = candidate;
++        m_transferListWidget->excludeFeaturedTransfer(*showFeaturedInQueue ? nullptr : candidate);
++        featureName->setText(candidate ? candidate->name() : tr("No active downloads"));
++        featureName->setToolTip(candidate ? candidate->name() : QString {});
++        detailsButton->setEnabled(candidate != nullptr);
++        queueButton->setEnabled(candidate != nullptr);
++        download->setText(candidate ? Utils::Misc::friendlyUnit(candidate->downloadPayloadRate(), true) : u"—"_s);
++        upload->setText(candidate ? Utils::Misc::friendlyUnit(candidate->uploadPayloadRate(), true) : u"—"_s);
++        eta->setText(candidate ? Utils::Misc::userFriendlyDuration(candidate->eta(), MAX_ETA) : u"—"_s);
++        const int value = candidate ? qRound(std::clamp(candidate->progress(), 0.0, 1.0) * 1000) : 0;
++        progress->setValue(value);
++        summary->setText(candidate
++            ? tr("%1  ·  %2%").arg(Utils::Misc::friendlyUnit(candidate->totalSize()), locale().toString(value / 10.0, 'f', 1))
++            : tr("The next active download will appear here."));
++    };
++    connect(session, &BitTorrent::Session::torrentsUpdated, this, [refreshFeature] { refreshFeature(); });
++    connect(session, &BitTorrent::Session::torrentsLoaded, this, [refreshFeature] { refreshFeature(); });
++    connect(session, &BitTorrent::Session::torrentAdded, this, [refreshFeature] { refreshFeature(); });
++    connect(session, &BitTorrent::Session::torrentAboutToBeRemoved, this, [this, refreshFeature](BitTorrent::Torrent *torrent)
++    {
++        if (m_propertiesWidget->getCurrentTorrent() == torrent)
++            m_propertiesWidget->loadTorrentInfos(nullptr);
++        refreshFeature(torrent);
++    });
++    connect(detailsButton, &QPushButton::clicked, this, [this, featured]
++    {
++        if (!*featured)
++            return;
++        m_transferListWidget->selectionModel()->clear();
++        m_propertiesWidget->loadTorrentInfos(featured->data());
++    });
++    connect(queueButton, &QPushButton::toggled, this, [showFeaturedInQueue, queueButton, refreshFeature](const bool shown)
++    {
++        *showFeaturedInQueue = shown;
++        queueButton->setText(shown ? tr("Hide from queue") : tr("Show in queue"));
++        refreshFeature();
++    });
++    refreshFeature();
+     hSplitter->addWidget(m_propertiesWidget);
++    hSplitter->setStretchFactor(0, 2);
++    hSplitter->setStretchFactor(1, 1);
++    hSplitter->setSizes({750, 430});
+     m_splitter->addWidget(hSplitter);
+     m_splitter->setCollapsible(0, false);
+     m_tabs->addTab(m_splitter,
+@@ -593,7 +737,7 @@ void MainWindow::setTitleSuffix(const QString &suffix)
+ {
+     const auto emDash = QChar(0x2014);
+     const QString separator = u' ' + emDash + u' ';
+-    m_windowTitle = QStringLiteral("qBittorrent " QBT_VERSION)
++    m_windowTitle = QStringLiteral("Imagine · qBittorrent " QBT_VERSION)
+         + (!suffix.isEmpty() ? (separator + suffix) : QString());
+ 
+     refreshWindowTitle();
+@@ -1412,7 +1556,7 @@ void MainWindow::showFiltersSidebar(const bool show)
+         // according to the relative weight of the sizes.
+         m_splitter->setStretchFactor(0, 0);
+         m_splitter->setStretchFactor(1, 1);
+-        m_splitter->setSizes({Preferences::instance()->getFiltersSidebarWidth()});
++        m_splitter->setSizes({std::clamp(Preferences::instance()->getFiltersSidebarWidth(), 150, 240), 1100});
+     }
+     else if (!show && m_transferListFiltersWidget)
+     {
+diff --git a/src/gui/properties/propertieswidget.cpp b/src/gui/properties/propertieswidget.cpp
+index a1cba70..c2c4a02 100644
+--- a/src/gui/properties/propertieswidget.cpp
++++ b/src/gui/properties/propertieswidget.cpp
+@@ -33,11 +33,11 @@
+ #include <QDateTime>
+ #include <QDebug>
+ #include <QFuture>
++#include <QLabel>
+ #include <QListWidgetItem>
+ #include <QMenu>
+ #include <QMessageBox>
+ #include <QPointer>
+-#include <QSplitter>
+ #include <QShortcut>
+ #include <QStackedWidget>
+ #include <QUrl>
+@@ -71,16 +71,32 @@ PropertiesWidget::PropertiesWidget(QWidget *parent)
+     , m_storeFilterPatternFormat {u"GUI/PropertiesWidget/FilterPatternFormat"_s}
+ {
+     m_ui->setupUi(this);
++    setObjectName(u"imagineInspector"_s);
++    m_ui->verticalLayout->setContentsMargins(16, 18, 16, 16);
++    m_ui->verticalLayout->setSpacing(9);
++    setMinimumWidth(340);
++    auto *heading = new QLabel(tr("Torrent details"), this);
++    heading->setObjectName(u"imagineSection"_s);
++    m_selectionName = new QLabel(this);
++    m_selectionName->setObjectName(u"imagineSelection"_s);
++    m_selectionName->setTextFormat(Qt::PlainText);
++    m_selectionName->setWordWrap(true);
++    m_selectionName->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
++    m_selectionName->setText(tr("Select a torrent to inspect"));
++    auto *pieceHeading = new QLabel(tr("Piece map"), this);
++    pieceHeading->setObjectName(u"imagineCaption"_s);
++    m_ui->verticalLayout->insertWidget(0, heading);
++    m_ui->verticalLayout->insertWidget(1, m_selectionName);
++    m_ui->verticalLayout->insertWidget(2, pieceHeading);
++    m_ui->verticalLayout->insertWidget(3, m_ui->groupBar);
+ #ifndef Q_OS_MACOS
+     setAutoFillBackground(true);
+ #endif
+ 
+-    m_state = VISIBLE;
+-
+     // Torrent content filtering
+     m_contentFilterLine = new LineEdit(this);
+     m_contentFilterLine->setPlaceholderText(tr("Filter files..."));
+-    m_contentFilterLine->setFixedWidth(300);
++    m_contentFilterLine->setMinimumWidth(80);
+     m_contentFilterLine->setContextMenuPolicy(Qt::CustomContextMenu);
+     connect(m_contentFilterLine, &QWidget::customContextMenuRequested, this, &PropertiesWidget::showContentFilterContextMenu);
+     connect(m_contentFilterLine, &LineEdit::textUpdated, this, &PropertiesWidget::setContentFilterPattern);
+@@ -130,11 +146,9 @@ PropertiesWidget::PropertiesWidget(QWidget *parent)
+     // Tab bar
+     m_tabBar = new PropTabBar(nullptr);
+     m_tabBar->setContentsMargins(0, 5, 0, 5);
+-    m_ui->verticalLayout->addLayout(m_tabBar);
++    m_ui->verticalLayout->insertLayout(4, m_tabBar);
+     connect(m_tabBar, &PropTabBar::tabChanged, m_ui->stackedProperties, &QStackedWidget::setCurrentIndex);
+     connect(m_tabBar, &PropTabBar::tabChanged, this, &PropertiesWidget::saveSettings);
+-    connect(m_tabBar, &PropTabBar::visibilityToggled, this, &PropertiesWidget::setVisibility);
+-    connect(m_tabBar, &PropTabBar::visibilityToggled, this, &PropertiesWidget::saveSettings);
+ 
+     const auto *editWebSeedsHotkey = new QShortcut(Qt::Key_F2, m_ui->listWebSeeds, nullptr, nullptr, Qt::WidgetShortcut);
+     connect(editWebSeedsHotkey, &QShortcut::activated, this, &PropertiesWidget::editWebSeed);
+@@ -142,6 +156,7 @@ PropertiesWidget::PropertiesWidget(QWidget *parent)
+     connect(deleteWebSeedsHotkey, &QShortcut::activated, this, &PropertiesWidget::deleteSelectedUrlSeeds);
+     connect(m_ui->listWebSeeds, &QListWidget::doubleClicked, this, &PropertiesWidget::editWebSeed);
+ 
++    loadTorrentInfos(nullptr);
+     configure();
+     connect(Preferences::instance(), &Preferences::changed, this, &PropertiesWidget::configure);
+ }
+@@ -170,41 +185,6 @@ void PropertiesWidget::showPiecesDownloaded(bool show)
+         m_ui->lineBelowBars->setVisible(show);
+ }
+ 
+-void PropertiesWidget::setVisibility(const bool visible)
+-{
+-    if (!visible && (m_state == VISIBLE))
+-    {
+-        const int tabBarHeight = m_tabBar->geometry().height(); // take height before hiding
+-        auto *hSplitter = static_cast<QSplitter *>(parentWidget());
+-        m_ui->stackedProperties->setVisible(false);
+-        m_slideSizes = hSplitter->sizes();
+-        hSplitter->handle(1)->setVisible(false);
+-        hSplitter->handle(1)->setDisabled(true);
+-        m_handleWidth = hSplitter->handleWidth();
+-        hSplitter->setHandleWidth(0);
+-        const QList<int> sizes {(hSplitter->geometry().height() - tabBarHeight), tabBarHeight};
+-        hSplitter->setSizes(sizes);
+-        setMaximumSize(maximumSize().width(), tabBarHeight);
+-        m_state = REDUCED;
+-        return;
+-    }
+-
+-    if (visible && (m_state == REDUCED))
+-    {
+-        m_ui->stackedProperties->setVisible(true);
+-        auto *hSplitter = static_cast<QSplitter *>(parentWidget());
+-        if (m_handleWidth != -1)
+-            hSplitter->setHandleWidth(m_handleWidth);
+-        hSplitter->handle(1)->setDisabled(false);
+-        hSplitter->handle(1)->setVisible(true);
+-        hSplitter->setSizes(m_slideSizes);
+-        m_state = VISIBLE;
+-        setMaximumSize(maximumSize().width(), QWIDGETSIZE_MAX);
+-        // Force refresh
+-        loadDynamicData();
+-    }
+-}
+-
+ void PropertiesWidget::clear()
+ {
+     qDebug("Clearing torrent properties");
+@@ -306,6 +286,9 @@ void PropertiesWidget::loadTorrentInfos(BitTorrent::Torrent *const torrent)
+ {
+     clear();
+     m_torrent = torrent;
++    m_selectionName->setText(torrent ? torrent->name() : tr("Select a torrent to inspect"));
++    m_ui->stackedProperties->setVisible(torrent != nullptr);
++    m_ui->groupBar->setVisible(torrent != nullptr);
+     m_downloadedPieces->setTorrent(m_torrent);
+     m_piecesAvailability->setTorrent(m_torrent);
+     m_trackerList->setTorrent(m_torrent);
+@@ -346,37 +329,14 @@ void PropertiesWidget::loadTorrentInfos(BitTorrent::Torrent *const torrent)
+ void PropertiesWidget::readSettings()
+ {
+     const Preferences *const pref = Preferences::instance();
+-    // Restore splitter sizes
+-    QStringList sizesStr = pref->getPropSplitterSizes().split(u',');
+-    if (sizesStr.size() == 2)
+-    {
+-        m_slideSizes << sizesStr.first().toInt();
+-        m_slideSizes << sizesStr.last().toInt();
+-        auto *hSplitter = static_cast<QSplitter *>(parentWidget());
+-        hSplitter->setSizes(m_slideSizes);
+-    }
+     const int currentTab = pref->getPropCurTab();
+-    const bool visible = pref->getPropVisible();
+     m_ui->filesList->header()->restoreState(pref->getPropFileListState());
+     m_tabBar->setCurrentIndex(currentTab);
+-    if (!visible)
+-        setVisibility(false);
+ }
+ 
+ void PropertiesWidget::saveSettings()
+ {
+     Preferences *const pref = Preferences::instance();
+-    pref->setPropVisible(m_state == VISIBLE);
+-    // Splitter sizes
+-    auto *hSplitter = static_cast<QSplitter *>(parentWidget());
+-    QList<int> sizes;
+-    if (m_state == VISIBLE)
+-        sizes = hSplitter->sizes();
+-    else
+-        sizes = m_slideSizes;
+-
+-    if (sizes.size() == 2)
+-        pref->setPropSplitterSizes(QString::number(sizes.first()) + u',' + QString::number(sizes.last()));
+     pref->setPropFileListState(m_ui->filesList->header()->saveState());
+     // Remember current tab
+     pref->setPropCurTab(m_tabBar->currentIndex());
+@@ -392,7 +352,23 @@ void PropertiesWidget::reloadPreferences()
+ void PropertiesWidget::loadDynamicData()
+ {
+     // Refresh only if the torrent handle is valid and visible
+-    if (!m_torrent || (m_state != VISIBLE)) return;
++    if (!m_torrent) return;
++
++    m_selectionName->setText(m_torrent->name());
++
++    if (m_torrent->hasMetadata())
++    {
++        // Progress
++        const qreal progress = m_torrent->progress() * 100.;
++        m_ui->labelProgressVal->setText(Utils::String::fromDouble(progress, 1) + u'%');
++
++        m_torrent->fetchDownloadingPieces().then(this
++                , [this, torrent = QPointer(m_torrent)](const QBitArray &downloadingPieces)
++        {
++            if (m_torrent && (m_torrent == torrent))
++                m_downloadedPieces->setProgress(m_torrent->pieces(), downloadingPieces);
++        });
++    }
+ 
+     // Transfer infos
+     switch (m_ui->stackedProperties->currentIndex())
+@@ -486,17 +462,6 @@ void PropertiesWidget::loadDynamicData()
+                 {
+                     showPiecesAvailability(false);
+                 }
+-
+-                // Progress
+-                qreal progress = m_torrent->progress() * 100.;
+-                m_ui->labelProgressVal->setText(Utils::String::fromDouble(progress, 1) + u'%');
+-
+-                m_torrent->fetchDownloadingPieces().then(this
+-                        , [this, torrent = QPointer(m_torrent)](const QBitArray &downloadingPieces)
+-                {
+-                    if (m_torrent && (m_torrent == torrent))
+-                        m_downloadedPieces->setProgress(m_torrent->pieces(), downloadingPieces);
+-                });
+             }
+             else
+             {
+diff --git a/src/gui/properties/propertieswidget.h b/src/gui/properties/propertieswidget.h
+index 7de4208..890a22d 100644
+--- a/src/gui/properties/propertieswidget.h
++++ b/src/gui/properties/propertieswidget.h
+@@ -39,6 +39,7 @@ class QPushButton;
+ class QTreeView;
+ 
+ class DownloadedPiecesBar;
++class QLabel;
+ class LineEdit;
+ class PeerListWidget;
+ class PieceAvailabilityBar;
+@@ -61,11 +62,6 @@ class PropertiesWidget : public QWidget
+     Q_DISABLE_COPY_MOVE(PropertiesWidget)
+ 
+ public:
+-    enum SlideState
+-    {
+-        REDUCED,
+-        VISIBLE
+-    };
+ 
+     explicit PropertiesWidget(QWidget *parent);
+     ~PropertiesWidget() override;
+@@ -81,7 +77,6 @@ signals:
+     void openAdvancedSettingsLinkActivated();
+ 
+ public slots:
+-    void setVisibility(bool visible);
+     void loadTorrentInfos(BitTorrent::Torrent *torrent);
+     void loadDynamicData();
+     void clear();
+@@ -108,18 +103,16 @@ private:
+     void showContentFilterContextMenu();
+     void setContentFilterPattern();
+ 
++    QLabel *m_selectionName = nullptr;
+     Ui::PropertiesWidget *m_ui = nullptr;
+     BitTorrent::Torrent *m_torrent = nullptr;
+-    SlideState m_state;
+     PeerListWidget *m_peerList = nullptr;
+     TrackerListWidget *m_trackerList = nullptr;
+     QWidget *m_speedWidget = nullptr;
+-    QList<int> m_slideSizes;
+     DownloadedPiecesBar *m_downloadedPieces = nullptr;
+     PieceAvailabilityBar *m_piecesAvailability = nullptr;
+     PropTabBar *m_tabBar = nullptr;
+     LineEdit *m_contentFilterLine = nullptr;
+-    int m_handleWidth = -1;
+ 
+     SettingValue<FilterPatternFormat> m_storeFilterPatternFormat;
+ };
+diff --git a/src/gui/properties/proptabbar.cpp b/src/gui/properties/proptabbar.cpp
+index c7b1a43..d497aa4 100644
+--- a/src/gui/properties/proptabbar.cpp
++++ b/src/gui/properties/proptabbar.cpp
+@@ -98,6 +98,15 @@ PropTabBar::PropTabBar(QWidget *parent)
+     speedButton->setShortcut(Qt::ALT | Qt::Key_D);
+     addWidget(speedButton);
+     m_btnGroup->addButton(speedButton, SpeedTab);
++    for (auto *button : m_btnGroup->buttons())
++    {
++        button->setIcon(QIcon {});
++        button->setCheckable(true);
++        button->setObjectName(u"imagineInspectorTab"_s);
++    }
++    URLSeedsButton->setText(tr("HTTP"));
++    URLSeedsButton->setToolTip(tr("HTTP Sources"));
++    filesButton->setText(tr("Files"));
+     // SIGNAL/SLOT
+     connect(m_btnGroup, &QButtonGroup::idClicked
+             , this, &PropTabBar::setCurrentIndex);
+@@ -112,29 +121,12 @@ void PropTabBar::setCurrentIndex(int index)
+ {
+     if (index >= m_btnGroup->buttons().size())
+         index = 0;
+-    // If asked to hide or if the currently selected tab is clicked
+-    if ((index < 0) || (m_currentIndex == index))
+-    {
+-        if (m_currentIndex >= 0)
+-        {
+-          m_btnGroup->button(m_currentIndex)->setDown(false);
+-          m_currentIndex = -1;
+-          emit visibilityToggled(false);
+-        }
++    if (index < 0)
++        index = 0;
++    if (m_currentIndex == index)
+         return;
+-    }
+-    // Unselect previous tab
+-    if (m_currentIndex >= 0)
+-    {
+-        m_btnGroup->button(m_currentIndex)->setDown(false);
+-    }
+-    else
+-    {
+-        // Nothing was selected, show!
+-        emit visibilityToggled(true);
+-    }
+     // Select the new button
+-    m_btnGroup->button(index)->setDown(true);
++    m_btnGroup->button(index)->setChecked(true);
+     m_currentIndex = index;
+     // Emit the signal
+     emit tabChanged(index);
+diff --git a/src/gui/properties/proptabbar.h b/src/gui/properties/proptabbar.h
+index 5bcc348..712a1b8 100644
+--- a/src/gui/properties/proptabbar.h
++++ b/src/gui/properties/proptabbar.h
+@@ -54,7 +54,6 @@ public:
+ 
+ signals:
+     void tabChanged(int index);
+-    void visibilityToggled(bool visible);
+ 
+ public slots:
+     void setCurrentIndex(int index);
+diff --git a/src/gui/transferlistfilterswidget.cpp b/src/gui/transferlistfilterswidget.cpp
+index d8b515d..a69eed7 100644
+--- a/src/gui/transferlistfilterswidget.cpp
++++ b/src/gui/transferlistfilterswidget.cpp
+@@ -53,6 +53,7 @@ TransferListFiltersWidget::TransferListFiltersWidget(QWidget *parent, TransferLi
+     : QWidget(parent)
+     , m_transferList {transferList}
+ {
++    setObjectName(u"imagineNavigation"_s);
+     setBackgroundRole(QPalette::Base);
+ 
+     Preferences *const pref = Preferences::instance();
+@@ -60,13 +61,13 @@ TransferListFiltersWidget::TransferListFiltersWidget(QWidget *parent, TransferLi
+     // Construct lists
+     auto *mainWidget = new QWidget;
+     auto *mainWidgetLayout = new QVBoxLayout(mainWidget);
+-    mainWidgetLayout->setContentsMargins(0, 2, 0, 0);
++    mainWidgetLayout->setContentsMargins(8, 14, 8, 0);
+     mainWidgetLayout->setSpacing(2);
+     mainWidgetLayout->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+ 
+     {
+         auto *statusFilterWidget = new StatusFilterWidget(this, transferList);
+-        auto *item = new TransferListFiltersWidgetItem(tr("Status"), statusFilterWidget, this);
++        auto *item = new TransferListFiltersWidgetItem(tr("Transfers"), statusFilterWidget, this);
+         item->setChecked(pref->getStatusFilterState());
+         connect(item, &TransferListFiltersWidgetItem::toggled, statusFilterWidget, &StatusFilterWidget::toggleFilter);
+         connect(item, &TransferListFiltersWidgetItem::toggled, pref, &Preferences::setStatusFilterState);
+diff --git a/src/gui/transferlistsortmodel.cpp b/src/gui/transferlistsortmodel.cpp
+index a4b8b91..1d132c4 100644
+--- a/src/gui/transferlistsortmodel.cpp
++++ b/src/gui/transferlistsortmodel.cpp
+@@ -312,8 +312,22 @@ bool TransferListSortModel::lessThan(const QModelIndex &left, const QModelIndex
+     return result < 0;
+ }
+ 
++void TransferListSortModel::excludeFeaturedTransfer(const BitTorrent::Torrent *torrent)
++{
++    if (m_featuredTransfer == torrent)
++        return;
++    m_featuredTransfer = torrent;
++    invalidateRowsFilter();
++}
++
+ bool TransferListSortModel::filterAcceptsRow(const int sourceRow, const QModelIndex &sourceParent) const
+ {
++    if (m_featuredTransfer)
++    {
++        const auto *model = qobject_cast<TransferListModel *>(sourceModel());
++        if (model && (model->torrentHandle(model->index(sourceRow, 0, sourceParent)) == m_featuredTransfer))
++            return false;
++    }
+     return matchFilter(sourceRow, sourceParent)
+            && QSortFilterProxyModel::filterAcceptsRow(sourceRow, sourceParent);
+ }
+diff --git a/src/gui/transferlistsortmodel.h b/src/gui/transferlistsortmodel.h
+index 158c7e1..33eb2a2 100644
+--- a/src/gui/transferlistsortmodel.h
++++ b/src/gui/transferlistsortmodel.h
+@@ -50,6 +50,7 @@ public:
+     void sort(int column, Qt::SortOrder order = Qt::AscendingOrder) override;
+ 
+     void setStatusFilter(TorrentFilter::Status status);
++    void excludeFeaturedTransfer(const BitTorrent::Torrent *torrent);
+     void setCategoryFilter(const QString &category);
+     void disableCategoryFilter();
+     void setTagFilter(const Tag &tag);
+@@ -65,6 +66,7 @@ private:
+     bool matchFilter(int sourceRow, const QModelIndex &sourceParent) const;
+ 
+     TorrentFilter m_filter;
++    const BitTorrent::Torrent *m_featuredTransfer = nullptr;
+     CachedSettingValue<int> m_subSortColumn;
+     CachedSettingValue<int> m_subSortOrder;
+     int m_lastSortColumn = -1;
+diff --git a/src/gui/transferlistwidget.cpp b/src/gui/transferlistwidget.cpp
+index d0a8bfc..2b7376f 100644
+--- a/src/gui/transferlistwidget.cpp
++++ b/src/gui/transferlistwidget.cpp
+@@ -156,30 +156,16 @@ TransferListWidget::TransferListWidget(IGUIApplication *app, QWidget *parent)
+     // Default hidden columns
+     if (!columnLoaded)
+     {
+-        setColumnHidden(TransferListModel::TR_CREATE_DATE, true);
+-        setColumnHidden(TransferListModel::TR_ADD_DATE, true);
+-        setColumnHidden(TransferListModel::TR_SEED_DATE, true);
+-        setColumnHidden(TransferListModel::TR_UPLIMIT, true);
+-        setColumnHidden(TransferListModel::TR_DLLIMIT, true);
+-        setColumnHidden(TransferListModel::TR_TRACKER, true);
+-        setColumnHidden(TransferListModel::TR_AMOUNT_DOWNLOADED, true);
+-        setColumnHidden(TransferListModel::TR_AMOUNT_UPLOADED, true);
+-        setColumnHidden(TransferListModel::TR_AMOUNT_DOWNLOADED_SESSION, true);
+-        setColumnHidden(TransferListModel::TR_AMOUNT_UPLOADED_SESSION, true);
+-        setColumnHidden(TransferListModel::TR_AMOUNT_LEFT, true);
+-        setColumnHidden(TransferListModel::TR_TIME_ELAPSED, true);
+-        setColumnHidden(TransferListModel::TR_SAVE_PATH, true);
+-        setColumnHidden(TransferListModel::TR_DOWNLOAD_PATH, true);
+-        setColumnHidden(TransferListModel::TR_INFOHASH_V1, true);
+-        setColumnHidden(TransferListModel::TR_INFOHASH_V2, true);
+-        setColumnHidden(TransferListModel::TR_COMPLETED, true);
+-        setColumnHidden(TransferListModel::TR_RATIO_LIMIT, true);
+-        setColumnHidden(TransferListModel::TR_POPULARITY, true);
+-        setColumnHidden(TransferListModel::TR_SEEN_COMPLETE_DATE, true);
+-        setColumnHidden(TransferListModel::TR_LAST_ACTIVITY, true);
+-        setColumnHidden(TransferListModel::TR_TOTAL_SIZE, true);
+-        setColumnHidden(TransferListModel::TR_REANNOUNCE, true);
+-        setColumnHidden(TransferListModel::TR_PRIVATE, true);
++        for (int column = 0; column < TransferListModel::NB_COLUMNS; ++column)
++        {
++            setColumnHidden(column, (column != TransferListModel::TR_NAME)
++                && (column != TransferListModel::TR_PROGRESS) && (column != TransferListModel::TR_SIZE));
++        }
++        header()->moveSection(header()->visualIndex(TransferListModel::TR_PROGRESS),
++            header()->visualIndex(TransferListModel::TR_SIZE));
++        resizeColumnToContents(TransferListModel::TR_SIZE);
++        setColumnWidth(TransferListModel::TR_PROGRESS, 124);
++        header()->setSectionResizeMode(TransferListModel::TR_NAME, QHeaderView::Stretch);
+     }
+ 
+     //Ensure that at least one column is visible at all times
+@@ -579,10 +565,17 @@ void TransferListWidget::copySelectedComments() const
+     qApp->clipboard()->setText(torrentComments.join(u"\n---------\n"));
+ }
+ 
++void TransferListWidget::excludeFeaturedTransfer(BitTorrent::Torrent *torrent)
++{
++    m_sortFilterModel->excludeFeaturedTransfer(torrent);
++}
++
+ void TransferListWidget::hideQueuePosColumn(bool hide)
+ {
+-    setColumnHidden(TransferListModel::TR_QUEUE_POSITION, hide);
+-    if (!hide && (columnWidth(TransferListModel::TR_QUEUE_POSITION) == 0))
++    if (hide)
++        setColumnHidden(TransferListModel::TR_QUEUE_POSITION, true);
++    if (!hide && !isColumnHidden(TransferListModel::TR_QUEUE_POSITION)
++            && (columnWidth(TransferListModel::TR_QUEUE_POSITION) == 0))
+         resizeColumnToContents(TransferListModel::TR_QUEUE_POSITION);
+ }
+ 
+diff --git a/src/gui/transferlistwidget.h b/src/gui/transferlistwidget.h
+index 4fa28ac..dd57a86 100644
+--- a/src/gui/transferlistwidget.h
++++ b/src/gui/transferlistwidget.h
+@@ -97,6 +97,7 @@ public slots:
+     void setTorrentOptions();
+     void previewSelectedTorrents();
+     void hideQueuePosColumn(bool hide);
++    void excludeFeaturedTransfer(BitTorrent::Torrent *torrent);
+     void applyFilter(const QString &name, const TransferListModel::Column &type);
+     void applyStatusFilter(int filterIndex);
+     void applyCategoryFilter(const QString &category);
+diff --git a/src/gui/uithememanager.cpp b/src/gui/uithememanager.cpp
+index 1fdb405..6be86e5 100644
+--- a/src/gui/uithememanager.cpp
++++ b/src/gui/uithememanager.cpp
+@@ -122,13 +122,10 @@ UIThemeManager::UIThemeManager()
+     }
+ 
+     if (!m_themeSource)
+-        m_themeSource = std::make_unique<DefaultThemeSource>();
++        m_themeSource = std::make_unique<FolderThemeSource>(Path(u":/imagine"_s));
+ 
+-    if (m_useCustomTheme)
+-    {
+-        applyPalette();
+-        applyStyleSheet();
+-    }
++    applyPalette();
++    applyStyleSheet();
+ }
+ 
+ UIThemeManager *UIThemeManager::instance()

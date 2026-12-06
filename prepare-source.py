@@ -1,0 +1,25 @@
+"""Check out the exact qBittorrent revision used by Imagine and apply its UI patch."""
+import argparse
+from pathlib import Path
+import subprocess
+
+UPSTREAM = "https://github.com/qbittorrent/qBittorrent.git"
+REVISION = "a9c7d3a041c82b86d54e11a80f9ad481a1d8756d"
+TAG = "release-5.3.1"
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", type=Path, help="New directory for the patched source")
+    target = parser.parse_args().directory.resolve()
+    if target.exists():
+        parser.error(f"the source directory already exists: {target}")
+    patch = Path(__file__).resolve().parent / "patches" / "imagine-desktop.patch"
+    subprocess.run(["git", "clone", "--depth", "1", "--branch", TAG, UPSTREAM, str(target)], check=True)
+    actual = subprocess.check_output(["git", "-C", str(target), "rev-parse", "HEAD"], text=True).strip()
+    if actual != REVISION:
+        raise SystemExit(f"Unexpected upstream revision: {actual}. Expected {REVISION}.")
+    subprocess.run(["git", "-C", str(target), "apply", "--check", str(patch)], check=True)
+    subprocess.run(["git", "-C", str(target), "apply", str(patch)], check=True)
+
+if __name__ == "__main__":
+    main()
