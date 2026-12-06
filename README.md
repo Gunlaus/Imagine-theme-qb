@@ -1,20 +1,32 @@
 # Imagine
 
-Imagine is an interactive design prototype for a Windows-style qBittorrent desktop dashboard. Its three-column layout takes cues from the supplied reference, with a compact navigation rail, a featured transfer above a dense queue, and a docked inspector.
+Imagine is a dark Qt stylesheet for the qBittorrent desktop client. It applies charcoal and obsidian surfaces, thin graphite dividers, and electric-blue highlights to the transfer list, navigation, detail tabs, progress bars, dialogs, and file checkboxes.
 
-## Open the mockup
+## Install
 
-Download and extract the release source archive, then open `Imagine.html` in a modern browser. The prototype runs locally in a single file with no installation, dependencies, or network access.
+1. [Download Imagine.qbtheme](https://github.com/Gunlaus/Imagine-theme-qb/raw/main/Imagine.qbtheme) and save it somewhere permanent.
+2. In qBittorrent, open **Tools → Options → Behavior → Interface**.
+3. Enable **Use custom UI Theme** and select `Imagine.qbtheme`.
+4. Restart qBittorrent. To switch back, disable the option and restart again.
 
-## Explore the dashboard
+The bundle uses the standard Qt resource format. Qt 6 desktop builds are the target. Appearance can vary with the client version, operating system, and Qt style.
 
-- **Transfers** filters the secondary queue by Downloading, Seeding, Completed, or Active. Search narrows the current view by name.
-- **Priority transfer** shows download and upload speeds, estimated time remaining, and progress. Pause and Resume update the demo speeds and transfer counts. Details opens its inspector.
-- **Transfer queue** shows name, progress, and size. Click a row or focus its name and press Enter to inspect it.
-- **Torrent details** shows a piece map, connected peers and seeds, complete tracker URLs, and a file tree with per-file checkboxes. File selections persist when switching between torrents during the session.
+## Desktop layout
 
-All transfer data is simulated and resets when the page reloads. Tracker URLs use reserved example domains. Imagine is a standalone design prototype and does not install as a `.qbtheme` or connect to a torrent engine.
+The QSS theme styles qBittorrent’s existing widgets. The desktop client places General, Trackers, Peers, and Content in its built-in details area. Moving them to a permanent right dock or adding a dedicated priority-transfer banner requires a client UI change. [Imagine.html](Imagine.html) previews those layout ideas using simulated transfers.
 
-## Design
+For a compact native queue, right-click the column headers and keep **Name**, **Progress**, and **Size** visible. Restore columns from the same menu any time.
 
-Charcoal and obsidian surfaces, one-pixel dividers, and electric-blue selection states keep the high-density layout readable. On narrow windows the inspector stacks below the queue.
+## Build from source
+
+With the Qt 6 Resource Compiler on your path, run from the repository root:
+
+```sh
+rcc --binary --format-version 1 --no-compress theme/resources.qrc -o Imagine.qbtheme
+```
+
+Some Linux distributions install Qt 6’s `rcc` under `/usr/lib/qt6/libexec/`.
+
+- `theme/stylesheet.qss` contains Qt widget styles.
+- `theme/config.json` defines qBittorrent’s palette.
+- `theme/resources.qrc` lists the resources loaded from the bundle.
