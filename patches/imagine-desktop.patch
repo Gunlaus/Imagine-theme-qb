@@ -290,7 +290,7 @@ index 0000000..483dbf3
 +QWidget#imagineNavigation QListWidget::item { padding: 5px; }
 +QWidget#imagineNavigation QListWidget::item:selected { color: #60c1ff; }
 diff --git a/src/gui/mainwindow.cpp b/src/gui/mainwindow.cpp
-index f78787e..7cab890 100644
+index f78787e..ad84211 100644
 --- a/src/gui/mainwindow.cpp
 +++ b/src/gui/mainwindow.cpp
 @@ -34,6 +34,8 @@
@@ -492,12 +492,12 @@ index f78787e..7cab890 100644
          m_splitter->setStretchFactor(0, 0);
          m_splitter->setStretchFactor(1, 1);
 -        m_splitter->setSizes({Preferences::instance()->getFiltersSidebarWidth()});
-+        m_splitter->setSizes({std::clamp(Preferences::instance()->getFiltersSidebarWidth(), 150, 240), 1100});
++        m_splitter->setSizes({std::clamp(Preferences::instance()->getFiltersSidebarWidth(), 180, 240), 1100});
      }
      else if (!show && m_transferListFiltersWidget)
      {
 diff --git a/src/gui/properties/propertieswidget.cpp b/src/gui/properties/propertieswidget.cpp
-index a1cba70..4352d0c 100644
+index a1cba70..29f7d11 100644
 --- a/src/gui/properties/propertieswidget.cpp
 +++ b/src/gui/properties/propertieswidget.cpp
 @@ -33,12 +33,13 @@
@@ -515,14 +515,22 @@ index a1cba70..4352d0c 100644
  #include <QStackedWidget>
  #include <QUrl>
  
-@@ -71,16 +72,32 @@ PropertiesWidget::PropertiesWidget(QWidget *parent)
+@@ -54,6 +55,7 @@
+ #include "gui/autoexpandabledialog.h"
+ #include "gui/filterpatternformatmenu.h"
+ #include "gui/lineedit.h"
++#include "gui/trackerlist/trackerlistmodel.h"
+ #include "gui/trackerlist/trackerlistwidget.h"
+ #include "gui/uithememanager.h"
+ #include "gui/utils.h"
+@@ -71,16 +73,32 @@ PropertiesWidget::PropertiesWidget(QWidget *parent)
      , m_storeFilterPatternFormat {u"GUI/PropertiesWidget/FilterPatternFormat"_s}
  {
      m_ui->setupUi(this);
 +    setObjectName(u"imagineInspector"_s);
 +    m_ui->verticalLayout->setContentsMargins(16, 18, 16, 16);
 +    m_ui->verticalLayout->setSpacing(9);
-+    setMinimumWidth(340);
++    setMinimumWidth(392);
 +    auto *heading = new QLabel(tr("Torrent details"), this);
 +    heading->setObjectName(u"imagineSection"_s);
 +    m_selectionName = new QLabel(this);
@@ -551,10 +559,29 @@ index a1cba70..4352d0c 100644
      m_contentFilterLine->setContextMenuPolicy(Qt::CustomContextMenu);
      connect(m_contentFilterLine, &QWidget::customContextMenuRequested, this, &PropertiesWidget::showContentFilterContextMenu);
      connect(m_contentFilterLine, &LineEdit::textUpdated, this, &PropertiesWidget::setContentFilterPattern);
-@@ -127,14 +144,41 @@ PropertiesWidget::PropertiesWidget(QWidget *parent)
+@@ -127,14 +145,60 @@ PropertiesWidget::PropertiesWidget(QWidget *parent)
      // Peers list
      m_peerList = new PeerListWidget(this);
      m_ui->vBoxLayoutPeerPage->addWidget(m_peerList);
++    const auto *preferences = Preferences::instance();
++    if (preferences->getPeerListState().isEmpty())
++    {
++        for (int i = 0; i < m_peerList->header()->count(); ++i)
++            m_peerList->setColumnHidden(i, (i != PeerListWidget::IP)
++                && (i != PeerListWidget::PROGRESS) && (i != PeerListWidget::DOWN_SPEED));
++        m_peerList->header()->setSectionResizeMode(PeerListWidget::IP, QHeaderView::Stretch);
++        m_peerList->setColumnWidth(PeerListWidget::PROGRESS, 80);
++        m_peerList->setColumnWidth(PeerListWidget::DOWN_SPEED, 88);
++    }
++    if (preferences->getTrackerListState().isEmpty())
++    {
++        for (int i = 0; i < m_trackerList->header()->count(); ++i)
++            m_trackerList->setColumnHidden(i, (i != TrackerListModel::COL_URL)
++                && (i != TrackerListModel::COL_STATUS));
++        m_trackerList->header()->setSectionResizeMode(TrackerListModel::COL_URL, QHeaderView::Stretch);
++        m_trackerList->setColumnWidth(TrackerListModel::COL_STATUS, 112);
++    }
++
 +    auto *overview = new QScrollArea(this);
 +    overview->setObjectName(u"imagineOverview"_s);
 +    overview->setFrameShape(QFrame::NoFrame);
@@ -597,7 +624,7 @@ index a1cba70..4352d0c 100644
  
      const auto *editWebSeedsHotkey = new QShortcut(Qt::Key_F2, m_ui->listWebSeeds, nullptr, nullptr, Qt::WidgetShortcut);
      connect(editWebSeedsHotkey, &QShortcut::activated, this, &PropertiesWidget::editWebSeed);
-@@ -142,6 +186,7 @@ PropertiesWidget::PropertiesWidget(QWidget *parent)
+@@ -142,6 +206,7 @@ PropertiesWidget::PropertiesWidget(QWidget *parent)
      connect(deleteWebSeedsHotkey, &QShortcut::activated, this, &PropertiesWidget::deleteSelectedUrlSeeds);
      connect(m_ui->listWebSeeds, &QListWidget::doubleClicked, this, &PropertiesWidget::editWebSeed);
  
@@ -605,7 +632,7 @@ index a1cba70..4352d0c 100644
      configure();
      connect(Preferences::instance(), &Preferences::changed, this, &PropertiesWidget::configure);
  }
-@@ -170,41 +215,6 @@ void PropertiesWidget::showPiecesDownloaded(bool show)
+@@ -170,41 +235,6 @@ void PropertiesWidget::showPiecesDownloaded(bool show)
          m_ui->lineBelowBars->setVisible(show);
  }
  
@@ -647,7 +674,7 @@ index a1cba70..4352d0c 100644
  void PropertiesWidget::clear()
  {
      qDebug("Clearing torrent properties");
-@@ -306,6 +316,9 @@ void PropertiesWidget::loadTorrentInfos(BitTorrent::Torrent *const torrent)
+@@ -306,6 +336,9 @@ void PropertiesWidget::loadTorrentInfos(BitTorrent::Torrent *const torrent)
  {
      clear();
      m_torrent = torrent;
@@ -657,7 +684,7 @@ index a1cba70..4352d0c 100644
      m_downloadedPieces->setTorrent(m_torrent);
      m_piecesAvailability->setTorrent(m_torrent);
      m_trackerList->setTorrent(m_torrent);
-@@ -346,37 +359,20 @@ void PropertiesWidget::loadTorrentInfos(BitTorrent::Torrent *const torrent)
+@@ -346,37 +379,21 @@ void PropertiesWidget::loadTorrentInfos(BitTorrent::Torrent *const torrent)
  void PropertiesWidget::readSettings()
  {
      const Preferences *const pref = Preferences::instance();
@@ -673,6 +700,7 @@ index a1cba70..4352d0c 100644
 -        hSplitter->setSizes(m_slideSizes);
 +        for (int i = TorrentContentWidget::Progress; i < m_ui->filesList->header()->count(); ++i)
 +            m_ui->filesList->setColumnHidden(i, true);
++        m_ui->filesList->header()->setStretchLastSection(false);
 +        m_ui->filesList->header()->setSectionResizeMode(TorrentContentWidget::Name, QHeaderView::Stretch);
 +        m_ui->filesList->setColumnWidth(TorrentContentWidget::Size, 80);
      }
@@ -701,7 +729,7 @@ index a1cba70..4352d0c 100644
      pref->setPropFileListState(m_ui->filesList->header()->saveState());
      // Remember current tab
      pref->setPropCurTab(m_tabBar->currentIndex());
-@@ -389,10 +385,48 @@ void PropertiesWidget::reloadPreferences()
+@@ -389,10 +406,48 @@ void PropertiesWidget::reloadPreferences()
      m_peerList->updatePeerCountryResolutionState();
  }
  
@@ -751,7 +779,7 @@ index a1cba70..4352d0c 100644
  
      // Transfer infos
      switch (m_ui->stackedProperties->currentIndex())
-@@ -486,17 +520,6 @@ void PropertiesWidget::loadDynamicData()
+@@ -486,17 +541,6 @@ void PropertiesWidget::loadDynamicData()
                  {
                      showPiecesAvailability(false);
                  }
@@ -769,7 +797,7 @@ index a1cba70..4352d0c 100644
              }
              else
              {
-@@ -504,6 +527,12 @@ void PropertiesWidget::loadDynamicData()
+@@ -504,6 +548,12 @@ void PropertiesWidget::loadDynamicData()
              }
          }
          break;
@@ -927,6 +955,99 @@ index 5bcc348..5ebeab7 100644
  
  public slots:
      void setCurrentIndex(int index);
+diff --git a/src/gui/transferlistfilters/statusfilterwidget.cpp b/src/gui/transferlistfilters/statusfilterwidget.cpp
+index 72ab5d5..c10130c 100644
+--- a/src/gui/transferlistfilters/statusfilterwidget.cpp
++++ b/src/gui/transferlistfilters/statusfilterwidget.cpp
+@@ -30,6 +30,7 @@
+ #include "statusfilterwidget.h"
+ 
+ #include <QListWidgetItem>
++#include <QAction>
+ #include <QMenu>
+ 
+ #include "base/bittorrent/session.h"
+@@ -197,6 +198,29 @@ void StatusFilterWidget::hideZeroItems()
+         setCurrentRow(TorrentFilter::All, QItemSelectionModel::SelectCurrent);
+ }
+ 
++void StatusFilterWidget::applyCompactVisibility()
++{
++    if (m_showAllStates)
++        return;
++    for (int index = 0; index < count(); ++index)
++    {
++        switch (index)
++        {
++        case TorrentFilter::All:
++        case TorrentFilter::Downloading:
++        case TorrentFilter::Seeding:
++        case TorrentFilter::Completed:
++        case TorrentFilter::Active:
++            break;
++        default:
++            item(index)->setHidden(true);
++        }
++    }
++    if (currentItem() && currentItem()->isHidden())
++        setCurrentRow(TorrentFilter::All, QItemSelectionModel::SelectCurrent);
++    updateGeometry();
++}
++
+ void StatusFilterWidget::update(const QList<BitTorrent::Torrent *> &torrents)
+ {
+     for (const BitTorrent::Torrent *torrent : torrents)
+@@ -209,12 +233,22 @@ void StatusFilterWidget::update(const QList<BitTorrent::Torrent *> &torrents)
+         hideZeroItems();
+         updateGeometry();
+     }
++    applyCompactVisibility();
+ }
+ 
+ void StatusFilterWidget::showMenu()
+ {
+     QMenu *menu = new QMenu(this);
+     menu->setAttribute(Qt::WA_DeleteOnClose);
++    auto *showAll = menu->addAction(tr("Show all status filters"));
++    showAll->setCheckable(true);
++    showAll->setChecked(m_showAllStates);
++    connect(showAll, &QAction::toggled, this, [this](const bool enabled)
++    {
++        m_showAllStates = enabled;
++        configure();
++    });
++    menu->addSeparator();
+ 
+     menu->addAction(UIThemeManager::instance()->getIcon(u"torrent-start"_s, u"media-playback-start"_s), tr("Start torrents")
+         , transferList(), &TransferListWidget::startVisibleTorrents);
+@@ -276,6 +310,7 @@ void StatusFilterWidget::torrentAboutToBeDeleted(BitTorrent::Torrent *const torr
+         hideZeroItems();
+         updateGeometry();
+     }
++    applyCompactVisibility();
+ }
+ 
+ void StatusFilterWidget::configure()
+@@ -290,5 +325,6 @@ void StatusFilterWidget::configure()
+             item(i)->setHidden(false);
+     }
+ 
++    applyCompactVisibility();
+     updateGeometry();
+ }
+diff --git a/src/gui/transferlistfilters/statusfilterwidget.h b/src/gui/transferlistfilters/statusfilterwidget.h
+index 3e78e33..b130404 100644
+--- a/src/gui/transferlistfilters/statusfilterwidget.h
++++ b/src/gui/transferlistfilters/statusfilterwidget.h
+@@ -62,6 +62,8 @@ private:
+     void updateTorrentStatus(const BitTorrent::Torrent *torrent);
+     void updateTexts();
+     void hideZeroItems();
++    void applyCompactVisibility();
++    bool m_showAllStates = false;
+ 
+     using TorrentFilterBitset = std::bitset<32>;  // approximated size, this should be the number of TorrentFilter::Type elements
+     QHash<const BitTorrent::Torrent *, TorrentFilterBitset> m_torrentsStatus;
 diff --git a/src/gui/transferlistfilterswidget.cpp b/src/gui/transferlistfilterswidget.cpp
 index d8b515d..a69eed7 100644
 --- a/src/gui/transferlistfilterswidget.cpp
