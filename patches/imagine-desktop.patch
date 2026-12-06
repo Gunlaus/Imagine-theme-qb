@@ -116,10 +116,10 @@ index 0000000..5c1dc7b
 +</RCC>
 diff --git a/src/gui/imagine/stylesheet.qss b/src/gui/imagine/stylesheet.qss
 new file mode 100644
-index 0000000..ad1c48c
+index 0000000..483dbf3
 --- /dev/null
 +++ b/src/gui/imagine/stylesheet.qss
-@@ -0,0 +1,168 @@
+@@ -0,0 +1,169 @@
 +/* Imagine — charcoal surfaces, graphite rules, electric-blue selection. */
 +QMainWindow, QDialog, QWidget#centralWidget, QWizard {
 +    background-color: #14171c;
@@ -283,7 +283,8 @@ index 0000000..ad1c48c
 +}
 +QProgressBar#imaginePriorityProgress { background: #2b3947; border: 0; max-height: 7px; }
 +QProgressBar#imaginePriorityProgress::chunk { background: #43b4ff; border-radius: 3px; }
-+QPushButton#imagineInspectorTab { padding: 5px 7px; }
++QPushButton#imagineInspectorTab { padding: 5px 4px; font-size: 11px; }
++QLabel#imagineOverviewHeading { color: #edf1f7; font-weight: 600; }
 +QPushButton#imagineInspectorTab:checked { background: #173a55; color: #60c1ff; }
 +QWidget#imagineNavigation QListWidget { border: 0; background: #14171c; }
 +QWidget#imagineNavigation QListWidget::item { padding: 5px; }
@@ -496,10 +497,10 @@ index f78787e..7cab890 100644
      else if (!show && m_transferListFiltersWidget)
      {
 diff --git a/src/gui/properties/propertieswidget.cpp b/src/gui/properties/propertieswidget.cpp
-index a1cba70..c2c4a02 100644
+index a1cba70..4352d0c 100644
 --- a/src/gui/properties/propertieswidget.cpp
 +++ b/src/gui/properties/propertieswidget.cpp
-@@ -33,11 +33,11 @@
+@@ -33,12 +33,13 @@
  #include <QDateTime>
  #include <QDebug>
  #include <QFuture>
@@ -510,9 +511,11 @@ index a1cba70..c2c4a02 100644
  #include <QPointer>
 -#include <QSplitter>
  #include <QShortcut>
++#include <QScrollArea>
  #include <QStackedWidget>
  #include <QUrl>
-@@ -71,16 +71,32 @@ PropertiesWidget::PropertiesWidget(QWidget *parent)
+ 
+@@ -71,16 +72,32 @@ PropertiesWidget::PropertiesWidget(QWidget *parent)
      , m_storeFilterPatternFormat {u"GUI/PropertiesWidget/FilterPatternFormat"_s}
  {
      m_ui->setupUi(this);
@@ -548,20 +551,53 @@ index a1cba70..c2c4a02 100644
      m_contentFilterLine->setContextMenuPolicy(Qt::CustomContextMenu);
      connect(m_contentFilterLine, &QWidget::customContextMenuRequested, this, &PropertiesWidget::showContentFilterContextMenu);
      connect(m_contentFilterLine, &LineEdit::textUpdated, this, &PropertiesWidget::setContentFilterPattern);
-@@ -130,11 +146,9 @@ PropertiesWidget::PropertiesWidget(QWidget *parent)
+@@ -127,14 +144,41 @@ PropertiesWidget::PropertiesWidget(QWidget *parent)
+     // Peers list
+     m_peerList = new PeerListWidget(this);
+     m_ui->vBoxLayoutPeerPage->addWidget(m_peerList);
++    auto *overview = new QScrollArea(this);
++    overview->setObjectName(u"imagineOverview"_s);
++    overview->setFrameShape(QFrame::NoFrame);
++    overview->setWidgetResizable(true);
++    auto *overviewContents = new QWidget(overview);
++    auto *overviewLayout = new QVBoxLayout(overviewContents);
++    overviewLayout->setContentsMargins(0, 0, 0, 0);
++    overviewLayout->setSpacing(12);
++    const auto addSection = [overviewLayout, overviewContents] (const QString &title, const int height)
++    {
++        auto *section = new QWidget(overviewContents);
++        section->setMinimumHeight(height);
++        auto *layout = new QVBoxLayout(section);
++        layout->setContentsMargins(0, 0, 0, 0);
++        layout->setSpacing(6);
++        auto *label = new QLabel(title, section);
++        label->setObjectName(u"imagineOverviewHeading"_s);
++        layout->addWidget(label);
++        overviewLayout->addWidget(section);
++        return layout;
++    };
++    m_overviewPeers = addSection(tr("Peers and seeds"), 130);
++    m_peerSummary = qobject_cast<QLabel *>(m_overviewPeers->itemAt(0)->widget());
++    m_overviewTrackers = addSection(tr("Trackers"), 124);
++    m_overviewFiles = addSection(tr("Files"), 180);
++    overviewLayout->addStretch();
++    overview->setWidget(overviewContents);
++    m_ui->stackedProperties->addWidget(overview);
++
      // Tab bar
      m_tabBar = new PropTabBar(nullptr);
      m_tabBar->setContentsMargins(0, 5, 0, 5);
 -    m_ui->verticalLayout->addLayout(m_tabBar);
+-    connect(m_tabBar, &PropTabBar::tabChanged, m_ui->stackedProperties, &QStackedWidget::setCurrentIndex);
 +    m_ui->verticalLayout->insertLayout(4, m_tabBar);
-     connect(m_tabBar, &PropTabBar::tabChanged, m_ui->stackedProperties, &QStackedWidget::setCurrentIndex);
++    connect(m_tabBar, &PropTabBar::tabChanged, this, &PropertiesWidget::showDetailPage);
      connect(m_tabBar, &PropTabBar::tabChanged, this, &PropertiesWidget::saveSettings);
 -    connect(m_tabBar, &PropTabBar::visibilityToggled, this, &PropertiesWidget::setVisibility);
 -    connect(m_tabBar, &PropTabBar::visibilityToggled, this, &PropertiesWidget::saveSettings);
  
      const auto *editWebSeedsHotkey = new QShortcut(Qt::Key_F2, m_ui->listWebSeeds, nullptr, nullptr, Qt::WidgetShortcut);
      connect(editWebSeedsHotkey, &QShortcut::activated, this, &PropertiesWidget::editWebSeed);
-@@ -142,6 +156,7 @@ PropertiesWidget::PropertiesWidget(QWidget *parent)
+@@ -142,6 +186,7 @@ PropertiesWidget::PropertiesWidget(QWidget *parent)
      connect(deleteWebSeedsHotkey, &QShortcut::activated, this, &PropertiesWidget::deleteSelectedUrlSeeds);
      connect(m_ui->listWebSeeds, &QListWidget::doubleClicked, this, &PropertiesWidget::editWebSeed);
  
@@ -569,7 +605,7 @@ index a1cba70..c2c4a02 100644
      configure();
      connect(Preferences::instance(), &Preferences::changed, this, &PropertiesWidget::configure);
  }
-@@ -170,41 +185,6 @@ void PropertiesWidget::showPiecesDownloaded(bool show)
+@@ -170,41 +215,6 @@ void PropertiesWidget::showPiecesDownloaded(bool show)
          m_ui->lineBelowBars->setVisible(show);
  }
  
@@ -611,7 +647,7 @@ index a1cba70..c2c4a02 100644
  void PropertiesWidget::clear()
  {
      qDebug("Clearing torrent properties");
-@@ -306,6 +286,9 @@ void PropertiesWidget::loadTorrentInfos(BitTorrent::Torrent *const torrent)
+@@ -306,6 +316,9 @@ void PropertiesWidget::loadTorrentInfos(BitTorrent::Torrent *const torrent)
  {
      clear();
      m_torrent = torrent;
@@ -621,22 +657,28 @@ index a1cba70..c2c4a02 100644
      m_downloadedPieces->setTorrent(m_torrent);
      m_piecesAvailability->setTorrent(m_torrent);
      m_trackerList->setTorrent(m_torrent);
-@@ -346,37 +329,14 @@ void PropertiesWidget::loadTorrentInfos(BitTorrent::Torrent *const torrent)
+@@ -346,37 +359,20 @@ void PropertiesWidget::loadTorrentInfos(BitTorrent::Torrent *const torrent)
  void PropertiesWidget::readSettings()
  {
      const Preferences *const pref = Preferences::instance();
 -    // Restore splitter sizes
 -    QStringList sizesStr = pref->getPropSplitterSizes().split(u',');
 -    if (sizesStr.size() == 2)
--    {
++    const int currentTab = pref->getPropCurTab();
++    if (!m_ui->filesList->header()->restoreState(pref->getPropFileListState()))
+     {
 -        m_slideSizes << sizesStr.first().toInt();
 -        m_slideSizes << sizesStr.last().toInt();
 -        auto *hSplitter = static_cast<QSplitter *>(parentWidget());
 -        hSplitter->setSizes(m_slideSizes);
--    }
-     const int currentTab = pref->getPropCurTab();
++        for (int i = TorrentContentWidget::Progress; i < m_ui->filesList->header()->count(); ++i)
++            m_ui->filesList->setColumnHidden(i, true);
++        m_ui->filesList->header()->setSectionResizeMode(TorrentContentWidget::Name, QHeaderView::Stretch);
++        m_ui->filesList->setColumnWidth(TorrentContentWidget::Size, 80);
+     }
+-    const int currentTab = pref->getPropCurTab();
 -    const bool visible = pref->getPropVisible();
-     m_ui->filesList->header()->restoreState(pref->getPropFileListState());
+-    m_ui->filesList->header()->restoreState(pref->getPropFileListState());
      m_tabBar->setCurrentIndex(currentTab);
 -    if (!visible)
 -        setVisibility(false);
@@ -659,7 +701,32 @@ index a1cba70..c2c4a02 100644
      pref->setPropFileListState(m_ui->filesList->header()->saveState());
      // Remember current tab
      pref->setPropCurTab(m_tabBar->currentIndex());
-@@ -392,7 +352,23 @@ void PropertiesWidget::reloadPreferences()
+@@ -389,10 +385,48 @@ void PropertiesWidget::reloadPreferences()
+     m_peerList->updatePeerCountryResolutionState();
+ }
+ 
++void PropertiesWidget::showDetailPage(const int index)
++{
++    // The overview hosts the native views, including their models and context menus.
++    if (index == PropTabBar::OverviewTab)
++    {
++        m_overviewPeers->addWidget(m_peerList, 1);
++        m_overviewTrackers->addWidget(m_trackerList, 1);
++        m_overviewFiles->addWidget(m_ui->filesList, 1);
++    }
++    else if (m_ui->stackedProperties->currentIndex() == PropTabBar::OverviewTab)
++    {
++        m_ui->vBoxLayoutPeerPage->addWidget(m_peerList);
++        m_ui->hBoxLayoutTrackers->insertWidget(0, m_trackerList);
++        m_ui->verticalLayout_3->addWidget(m_ui->filesList);
++    }
++
++    m_ui->stackedProperties->setCurrentIndex(index);
++    m_peerList->show();
++    m_trackerList->show();
++    m_ui->filesList->show();
++}
++
  void PropertiesWidget::loadDynamicData()
  {
      // Refresh only if the torrent handle is valid and visible
@@ -684,7 +751,7 @@ index a1cba70..c2c4a02 100644
  
      // Transfer infos
      switch (m_ui->stackedProperties->currentIndex())
-@@ -486,17 +462,6 @@ void PropertiesWidget::loadDynamicData()
+@@ -486,17 +520,6 @@ void PropertiesWidget::loadDynamicData()
                  {
                      showPiecesAvailability(false);
                  }
@@ -702,19 +769,33 @@ index a1cba70..c2c4a02 100644
              }
              else
              {
+@@ -504,6 +527,12 @@ void PropertiesWidget::loadDynamicData()
+             }
+         }
+         break;
++    case PropTabBar::OverviewTab:
++        m_peerSummary->setText(tr("Peers and seeds  ·  %1 peers / %2 seeds")
++            .arg(m_torrent->leechsCount()).arg(m_torrent->seedsCount()));
++        m_peerList->loadPeers(m_torrent);
++        m_ui->filesList->refresh();
++        break;
+     case PropTabBar::PeersTab:
+         // Load peers
+         m_peerList->loadPeers(m_torrent);
 diff --git a/src/gui/properties/propertieswidget.h b/src/gui/properties/propertieswidget.h
-index 7de4208..890a22d 100644
+index 7de4208..d5ae1f1 100644
 --- a/src/gui/properties/propertieswidget.h
 +++ b/src/gui/properties/propertieswidget.h
-@@ -39,6 +39,7 @@ class QPushButton;
+@@ -39,6 +39,8 @@ class QPushButton;
  class QTreeView;
  
  class DownloadedPiecesBar;
 +class QLabel;
++class QVBoxLayout;
  class LineEdit;
  class PeerListWidget;
  class PieceAvailabilityBar;
-@@ -61,11 +62,6 @@ class PropertiesWidget : public QWidget
+@@ -61,11 +63,6 @@ class PropertiesWidget : public QWidget
      Q_DISABLE_COPY_MOVE(PropertiesWidget)
  
  public:
@@ -726,7 +807,7 @@ index 7de4208..890a22d 100644
  
      explicit PropertiesWidget(QWidget *parent);
      ~PropertiesWidget() override;
-@@ -81,7 +77,6 @@ signals:
+@@ -81,7 +78,6 @@ signals:
      void openAdvancedSettingsLinkActivated();
  
  public slots:
@@ -734,10 +815,16 @@ index 7de4208..890a22d 100644
      void loadTorrentInfos(BitTorrent::Torrent *torrent);
      void loadDynamicData();
      void clear();
-@@ -108,18 +103,16 @@ private:
+@@ -107,19 +103,22 @@ private:
+     QPushButton *getButtonFromIndex(int index);
      void showContentFilterContextMenu();
      void setContentFilterPattern();
++    void showDetailPage(int index);
  
++    QVBoxLayout *m_overviewPeers = nullptr;
++    QVBoxLayout *m_overviewTrackers = nullptr;
++    QVBoxLayout *m_overviewFiles = nullptr;
++    QLabel *m_peerSummary = nullptr;
 +    QLabel *m_selectionName = nullptr;
      Ui::PropertiesWidget *m_ui = nullptr;
      BitTorrent::Torrent *m_torrent = nullptr;
@@ -755,10 +842,20 @@ index 7de4208..890a22d 100644
      SettingValue<FilterPatternFormat> m_storeFilterPatternFormat;
  };
 diff --git a/src/gui/properties/proptabbar.cpp b/src/gui/properties/proptabbar.cpp
-index c7b1a43..d497aa4 100644
+index c7b1a43..4e6a99b 100644
 --- a/src/gui/properties/proptabbar.cpp
 +++ b/src/gui/properties/proptabbar.cpp
-@@ -98,6 +98,15 @@ PropTabBar::PropTabBar(QWidget *parent)
+@@ -42,6 +42,9 @@ PropTabBar::PropTabBar(QWidget *parent)
+     setAlignment(Qt::AlignLeft | Qt::AlignCenter);
+     setSpacing(3);
+     m_btnGroup = new QButtonGroup(this);
++    auto *overviewButton = new QPushButton(tr("Overview"), parent);
++    addWidget(overviewButton);
++    m_btnGroup->addButton(overviewButton, OverviewTab);
+     // General tab
+     QPushButton *mainInfosButton = new QPushButton(
+ #ifndef Q_OS_MACOS
+@@ -98,6 +101,15 @@ PropTabBar::PropTabBar(QWidget *parent)
      speedButton->setShortcut(Qt::ALT | Qt::Key_D);
      addWidget(speedButton);
      m_btnGroup->addButton(speedButton, SpeedTab);
@@ -774,7 +871,7 @@ index c7b1a43..d497aa4 100644
      // SIGNAL/SLOT
      connect(m_btnGroup, &QButtonGroup::idClicked
              , this, &PropTabBar::setCurrentIndex);
-@@ -112,29 +121,12 @@ void PropTabBar::setCurrentIndex(int index)
+@@ -112,29 +124,12 @@ void PropTabBar::setCurrentIndex(int index)
  {
      if (index >= m_btnGroup->buttons().size())
          index = 0;
@@ -788,7 +885,7 @@ index c7b1a43..d497aa4 100644
 -          emit visibilityToggled(false);
 -        }
 +    if (index < 0)
-+        index = 0;
++        index = OverviewTab;
 +    if (m_currentIndex == index)
          return;
 -    }
@@ -809,10 +906,20 @@ index c7b1a43..d497aa4 100644
      // Emit the signal
      emit tabChanged(index);
 diff --git a/src/gui/properties/proptabbar.h b/src/gui/properties/proptabbar.h
-index 5bcc348..712a1b8 100644
+index 5bcc348..5ebeab7 100644
 --- a/src/gui/properties/proptabbar.h
 +++ b/src/gui/properties/proptabbar.h
-@@ -54,7 +54,6 @@ public:
+@@ -45,7 +45,8 @@ public:
+         PeersTab,
+         URLSeedsTab,
+         FilesTab,
+-        SpeedTab
++        SpeedTab,
++        OverviewTab
+     };
+ 
+     explicit PropTabBar(QWidget *parent = nullptr);
+@@ -54,7 +55,6 @@ public:
  
  signals:
      void tabChanged(int index);

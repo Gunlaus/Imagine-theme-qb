@@ -5,7 +5,7 @@ Imagine is a native Qt desktop UI fork of qBittorrent 5.3.1. This repository car
 - **Navigation** uses qBittorrent’s live status, category, tag, and tracker filters.
 - **Priority transfer** shows the active download with the highest queue priority, including progress, transfer rates, and ETA. **Details** opens it in the inspector. **Show in queue** restores its row for standard torrent actions.
 - **Transfer queue** starts with Name, Progress, and Size on a fresh profile. The native column menu can show additional fields.
-- **Torrent details** sits to the right of the queue. The selected torrent’s piece map remains above the native General, Trackers, Peers, HTTP Sources, Files, and Speed pages. Those pages keep the original tracker, peer, and file-selection controls.
+- **Torrent details** sits to the right of the queue. The piece map stays visible while you browse the inspector. Overview shows the live peer list, tracker URLs, and file tree together. The dedicated tabs keep the native controls available for deeper inspection.
 
 The application embeds Imagine’s QSS and palette and uses them by default. The layout lives in the desktop source and requires the Imagine build.
 
